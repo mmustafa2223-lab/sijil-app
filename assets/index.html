@@ -1,84 +1,209 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(function(){
+ try{
+  const t=localStorage.getItem('sijil-theme')||'auto';
+  const dark=t==='dark'||(t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if(dark)document.documentElement.classList.add('dark');
+ }catch(e){}
+})();
+</script>
 <style>
+:root{
+ --bg:#f4f5f7;--card:#ffffff;--text:#1c1e21;--muted:#666;--border:#e5e7eb;--input-bg:#ffffff;--input-bd:#ccd;
+ --head:#14532d;--head2:#1f6b3d;--accent:#16a34a;--neg:#b91c1c;--pos:#15803d;--gold:#ca8a04;
+ --bar-ok-bg:#ecfdf5;--bar-ok-fg:#14532d;--bar-ok-bd:#86efac;
+ --bar-warn-bg:#fef3c7;--bar-warn-fg:#92400e;--bar-warn-bd:#fcd34d;
+ --bar-err-bg:#fee2e2;--bar-err-fg:#991b1b;--bar-err-bd:#fca5a5;
+ --bar-off-bg:#f0f9ff;--bar-off-fg:#075985;--bar-off-bd:#7dd3fc;
+ --dis-bg:#eee;--dis-fg:#666;--track:#e5e7eb;--shadow:0 1px 2px #0002;
+}
+html.dark{
+ --bg:#0f1713;--card:#17221c;--text:#eef2ef;--muted:#9fb0a6;--border:#26382e;--input-bg:#101a15;--input-bd:#31473b;
+ --head:#0b2e1a;--head2:#15472a;--accent:#22c55e;--neg:#f87171;--pos:#4ade80;--gold:#eab308;
+ --bar-ok-bg:#103020;--bar-ok-fg:#86efac;--bar-ok-bd:#1f6b3d;
+ --bar-warn-bg:#382a0a;--bar-warn-fg:#fcd34d;--bar-warn-bd:#854d0e;
+ --bar-err-bg:#3b1212;--bar-err-fg:#fca5a5;--bar-err-bd:#991b1b;
+ --bar-off-bg:#0d293a;--bar-off-fg:#7dd3fc;--bar-off-bd:#0369a1;
+ --dis-bg:#1e2b24;--dis-fg:#6d7f74;--track:#26382e;--shadow:0 1px 3px #0006;
+}
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#f4f5f7;color:#1c1e21;padding-bottom:30px}
-header{position:sticky;top:0;background:#14532d;color:#fff;padding:10px;z-index:2}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:76px}
+header{position:sticky;top:0;background:var(--head);color:#fff;padding:8px 10px 10px;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .row{display:flex;gap:6px;align-items:center}
 .row>*{flex:1;min-width:0}
-select,input,button,textarea{font-size:16px;padding:9px;border:1px solid #ccd;border-radius:8px;background:#fff;color:#1c1e21;width:100%}
+select,input,button,textarea{font-size:15px;padding:8px 9px;border:1px solid var(--input-bd);border-radius:8px;background:var(--input-bg);color:var(--text);width:100%}
 button{cursor:pointer}
-.tabs{margin-top:8px}.tabs button{background:#1f6b3d;color:#fff;border:0}
-.tabs button.on{background:#fff;color:#14532d;font-weight:bold}
+.navbtn{flex:0 0 38px;width:38px;padding:8px 0;background:var(--head2);color:#fff;border:0;font-weight:bold;font-size:16px}
+.iconbtn{flex:0 0 40px;width:40px;padding:8px 0;background:var(--head2);color:#fff;border:0;font-size:16px}
+.tabs{margin-top:7px}.tabs button{background:var(--head2);color:#fff;border:0;padding:8px 4px;font-size:14px}
+.tabs button.on{background:var(--card);color:var(--head);font-weight:bold}
+html.dark .tabs button.on{color:var(--pos)}
 main{padding:10px}
-.card{background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:0 1px 2px #0002}
+.card{background:var(--card);border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid transparent}
+html.dark .card{border-color:var(--border)}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
-.stats div{font-size:12px;color:#666}.stats b{display:block;font-size:16px;color:#111;direction:ltr}
-.neg{color:#b91c1c!important}
-.day .head{display:flex;justify-content:space-between;margin-bottom:6px;font-weight:bold}
-.today{border:2px solid #16a34a}
-label{font-size:12px;color:#666;display:block}
-.primary{background:#14532d;color:#fff;border:0;font-weight:bold}
-.danger{background:#fff;color:#b91c1c;border-color:#b91c1c;flex:0 0 auto;width:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
-td,th{padding:7px 3px;border-bottom:1px solid #eee}
-input:disabled,button:disabled,select:disabled{background:#eee;color:#555}
-.line{display:flex;justify-content:space-between;border-top:1px solid #eee;padding:5px 2px 0;margin-top:5px;font-size:13px}
-.wide{margin-top:8px;color:#b91c1c;border-color:#b91c1c}
-.hbtn{margin-top:8px;font-size:14px;padding:8px 6px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dbar{background:#ecfdf5;color:#14532d;border:1px solid #86efac}
-.dbar.warn{background:#fef3c7;color:#92400e;border-color:#fcd34d}
-.dbar.err{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
-.dbar.off{background:#f0f9ff;color:#075985;border-color:#7dd3fc}
-.notice{background:#fef3c7;border:1px solid #fcd34d;color:#78350f;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.notice button{width:auto;flex:0 0 auto;padding:6px 10px;font-size:13px}
-#driveModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;overflow-y:auto;padding:14px 10px 30px}
-#driveModal.open{display:block}
-.sheet{background:#f4f5f7;border-radius:14px;max-width:520px;margin:0 auto;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.sheet-head{background:#14532d;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:16px}
-.sheet-head button{width:auto;padding:4px 12px;font-size:15px;background:#1f6b3d;color:#fff;border:0}
+.stats div{font-size:11.5px;color:var(--muted)}.stats b{display:block;font-size:15.5px;color:var(--text);direction:ltr;margin-top:2px}
+.neg{color:var(--neg)!important}.pos{color:var(--pos)!important}
+.day .head{display:flex;justify-content:space-between;margin-bottom:6px;font-weight:bold;font-size:14.5px}
+.today{border:2px solid var(--accent)!important}
+label{font-size:12px;color:var(--muted);display:block}
+.primary{background:var(--head);color:#fff;border:0;font-weight:bold}
+html.dark .primary{background:#166534}
+.danger{background:transparent;color:var(--neg);border-color:var(--neg);flex:0 0 auto;width:auto;padding:6px 10px;font-size:13px}
+.ghost{background:transparent;color:var(--text);border-color:var(--border);flex:0 0 auto;width:auto;padding:6px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;text-align:center}
+td,th{padding:6px 2px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:bold;font-size:11.5px}
+input:disabled,button:disabled,select:disabled{background:var(--dis-bg);color:var(--dis-fg);opacity:.85}
+.line{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding:5px 2px 0;margin-top:5px;font-size:13px;gap:6px}
+.wide{margin-top:8px;color:var(--neg);border-color:var(--neg);background:transparent}
+.hbtn{margin-top:7px;font-size:13.5px;padding:7px 6px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbar{background:var(--bar-ok-bg);color:var(--bar-ok-fg);border:1px solid var(--bar-ok-bd)}
+.dbar.warn{background:var(--bar-warn-bg);color:var(--bar-warn-fg);border-color:var(--bar-warn-bd)}
+.dbar.err{background:var(--bar-err-bg);color:var(--bar-err-fg);border-color:var(--bar-err-bd)}
+.dbar.off{background:var(--bar-off-bg);color:var(--bar-off-fg);border-color:var(--bar-off-bd)}
+.notice{background:var(--bar-warn-bg);border:1px solid var(--bar-warn-bd);color:var(--bar-warn-fg);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.notice button{width:auto;flex:0 0 auto;padding:6px 10px;font-size:12.5px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chip{flex:1 1 auto;width:auto;padding:5px 8px;font-size:12.5px;border-radius:99px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-weight:bold;direction:ltr}
+.progress{height:10px;background:var(--track);border-radius:99px;overflow:hidden;margin-top:5px}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.split{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--track);margin-top:5px}
+.split .am{background:#16a34a}.split .pm{background:#ca8a04}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.kpi{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px;text-align:center;font-size:11.5px;color:var(--muted)}
+.kpi b{display:block;font-size:14px;color:var(--text);margin-top:2px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:25;overflow-y:auto;padding:14px 10px 30px}
+.modal.open{display:block}
+.sheet{background:var(--bg);border-radius:14px;max-width:520px;margin:0 auto;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sheet-head{background:var(--head);color:#fff;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:15px}
+.sheet-head button{width:auto;padding:4px 11px;font-size:14px;background:var(--head2);color:#fff;border:0}
 .sheet-body{padding:10px}
-.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:bold;background:#e5e7eb;color:#374151}
-.badge.ok{background:#dcfce7;color:#166534}
-.badge.warn{background:#fef3c7;color:#92400e}
-.badge.err{background:#fee2e2;color:#991b1b}
-.check{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;color:#1c1e21}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:bold;background:var(--track);color:var(--text)}
+.badge.ok{background:var(--bar-ok-bg);color:var(--bar-ok-fg)}
+.badge.warn{background:var(--bar-warn-bg);color:var(--bar-warn-fg)}
+.badge.err{background:var(--bar-err-bg);color:var(--bar-err-fg)}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;color:var(--text)}
 .check input{width:20px;height:20px;flex:0 0 auto;margin:0}
-.muted{font-size:12px;color:#555;line-height:1.6}
-.sec-title{font-weight:bold;font-size:14px;margin-bottom:6px;color:#14532d}
-.errbox{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:8px;border-radius:8px;font-size:12px;margin-top:8px;word-break:break-word}
-.okbox{background:#dcfce7;border:1px solid #86efac;color:#166534;padding:8px;border-radius:8px;font-size:12px;margin-top:8px}
-.smallbtn{font-size:14px;padding:8px}
-details summary{cursor:pointer;font-size:13px;font-weight:bold;color:#14532d;padding:4px 0}
-pre.code{background:#1e293b;color:#f8fafc;padding:8px;border-radius:8px;font-size:11px;direction:ltr;text-align:left;overflow-x:auto;max-height:220px;margin:6px 0}
+.muted{font-size:12px;color:var(--muted);line-height:1.6}
+.sec-title{font-weight:bold;font-size:14px;margin-bottom:6px;color:var(--pos)}
+.errbox{background:var(--bar-err-bg);border:1px solid var(--bar-err-bd);color:var(--bar-err-fg);padding:8px;border-radius:8px;font-size:12px;margin-top:8px;word-break:break-word}
+.okbox{background:var(--bar-ok-bg);border:1px solid var(--bar-ok-bd);color:var(--bar-ok-fg);padding:8px;border-radius:8px;font-size:12px;margin-top:8px}
+.smallbtn{font-size:13.5px;padding:8px}
+details summary{cursor:pointer;font-size:13px;font-weight:bold;color:var(--pos);padding:4px 0}
+pre.code{background:#1e293b;color:#f8fafc;padding:8px;border-radius:8px;font-size:11px;direction:ltr;text-align:left;overflow-x:auto;max-height:210px;margin:6px 0}
 .ltr{direction:ltr;text-align:left}
+#quickBar{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:7px 8px;z-index:12;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+#quickBar.show{display:flex;gap:5px;align-items:center}
+#quickBar button{flex:1;padding:7px 2px;font-size:12.5px;font-weight:bold;direction:ltr;background:var(--bg);color:var(--text);border:1px solid var(--border)}
+#quickBar .qdone{flex:0 0 auto;width:auto;padding:7px 12px;background:var(--head);color:#fff;border:0}
+#toast{display:none;position:fixed;left:12px;right:12px;bottom:14px;background:#1c1e21;color:#fff;padding:10px 12px;border-radius:10px;z-index:30;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.35);font-size:13.5px}
+#toast.show{display:flex}
+#toast button{width:auto;flex:0 0 auto;background:#22c55e;color:#052e16;border:0;font-weight:bold;padding:6px 12px;font-size:13px}
+#lockScreen{display:none;position:fixed;inset:0;background:var(--head);color:#fff;z-index:100;align-items:center;justify-content:center;padding:20px}
+#lockScreen.open{display:flex}
+.lock-box{width:100%;max-width:320px;text-align:center}
+.lock-dots{display:flex;justify-content:center;gap:10px;margin:16px 0}
+.lock-dots span{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.lock-dots span.f{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pad button{padding:15px;font-size:20px;font-weight:bold;border-radius:14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.pad button:active{background:rgba(255,255,255,.3)}
+.type-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;border:1px solid var(--border);background:var(--bg);font-size:12.5px;margin:3px}
+.type-pill.hid{opacity:.45;text-decoration:line-through}
+.type-pill button{width:auto;padding:0 4px;border:0;background:transparent;font-size:12px;color:var(--text)}
+.chart-wrap{overflow-x:auto;padding-top:4px}
+.legend{display:flex;gap:12px;justify-content:center;font-size:11.5px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:4px;vertical-align:middle}
 #report{display:none}
-@media print{header,main,#driveModal{display:none!important}body{background:#fff;padding:0}#report{display:block;padding:0 8px}#report .card{box-shadow:none;border:1px solid #ddd}#report table{font-size:11px}tr{break-inside:avoid}}
+@media print{header,main,.modal,#quickBar,#toast,#lockScreen{display:none!important}body{background:#fff!important;color:#111!important;padding:0}#report{display:block;padding:0 8px}#report .card{box-shadow:none;border:1px solid #ddd;background:#fff;color:#111}#report table{font-size:11px}tr{break-inside:avoid}}
 </style></head><body>
+<div id="lockScreen" role="dialog" aria-modal="true" aria-label="قفل التطبيق">
+ <div class="lock-box">
+  <div style="font-size:40px">🔒</div>
+  <h2 style="margin:6px 0 2px;font-size:20px">سجل الشغل</h2>
+  <div id="lockMsg" style="font-size:13px;opacity:.85">أدخل رمز PIN للدخول</div>
+  <div class="lock-dots" id="lockDots"><span></span><span></span><span></span><span></span></div>
+  <div class="pad" id="lockPad">
+   <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+   <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+   <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+   <button data-k="bio" id="bioKey">👆</button><button data-k="0">0</button><button data-k="del">⌫</button>
+  </div>
+ </div>
+</div>
+
 <header>
- <div class="row"><select id="y" aria-label="السنة"></select><select id="m" aria-label="الشهر"></select></div>
+ <div class="row">
+  <button id="prevM" class="navbtn" aria-label="الشهر السابق">◀</button>
+  <select id="y" aria-label="السنة" style="flex:.85"></select>
+  <select id="m" aria-label="الشهر" style="flex:1.25"></select>
+  <button id="nextM" class="navbtn" aria-label="الشهر التالي">▶</button>
+  <button id="goTodayBtn" class="navbtn" style="flex:0 0 46px;width:46px;font-size:12px">اليوم</button>
+ </div>
  <div class="row">
   <button id="save" class="hbtn">💾 حفظ</button>
-  <button id="driveTop" class="hbtn dbar off">☁️ Google Drive</button>
+  <button id="driveTop" class="hbtn dbar off" style="flex:1.25">☁️ Google Drive</button>
+  <button id="setBtn" class="iconbtn" style="margin-top:7px" aria-label="الإعدادات">⚙️</button>
  </div>
  <div class="row tabs"><button data-t="days">الأيام</button><button data-t="exp">المصاريف</button><button data-t="sum">الملخص</button></div>
 </header>
+
 <main id="main"></main>
-<div id="driveModal" role="dialog" aria-modal="true" aria-label="النسخ التلقائي Google Drive">
+
+<div id="quickBar">
+ <button data-q="5000">+5K</button>
+ <button data-q="10000">+10K</button>
+ <button data-q="25000">+25K</button>
+ <button data-q="50000">+50K</button>
+ <button class="qdone" id="qDone">تم</button>
+</div>
+
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo" style="display:none">↩️ تراجع</button></div>
+
+<div id="driveModal" class="modal" role="dialog" aria-modal="true" aria-label="النسخ التلقائي Google Drive">
  <div class="sheet">
-  <div class="sheet-head"><span>☁️ النسخ التلقائي — Google Drive</span><button id="closeDriveModal">إغلاق</button></div>
+  <div class="sheet-head"><span>☁️ النسخ التلقائي — Google Drive</span><button data-close="driveModal">إغلاق</button></div>
   <div class="sheet-body" id="driveBody"></div>
  </div>
 </div>
+
+<div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-label="الإعدادات">
+ <div class="sheet">
+  <div class="sheet-head"><span>⚙️ الإعدادات والتخصيص</span><button data-close="settingsModal">إغلاق</button></div>
+  <div class="sheet-body" id="settingsBody"></div>
+ </div>
+</div>
+
+<div id="editExpModal" class="modal" role="dialog" aria-modal="true" aria-label="تعديل المصروف">
+ <div class="sheet">
+  <div class="sheet-head"><span>✏️ تعديل المصروف</span><button data-close="editExpModal">إلغلاق</button></div>
+  <div class="sheet-body" id="editExpBody"></div>
+ </div>
+</div>
+
+<div id="copyModal" class="modal" role="dialog" aria-modal="true" aria-label="نسخ من الشهر السابق">
+ <div class="sheet">
+  <div class="sheet-head"><span>📋 نسخ المصاريف الثابتة</span><button data-close="copyModal">إغلاق</button></div>
+  <div class="sheet-body" id="copyBody"></div>
+ </div>
+</div>
+
 <div id="report"></div>
+
 <script>
 const MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const SHORT_M=['ك٢','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','ت١','ت٢','ك١'];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const WEEKS=['الأسبوع الأول','الأسبوع الثاني','الأسبوع الثالث','الأسبوع الرابع'];
-const TYPES=[...WEEKS,'سحب','سلفة','مولدة','روضة','أمي','كهرباء','طباعة','أخرى'];
+const DEFAULT_TYPES=['الأسبوع الأول','الأسبوع الثاني','الأسبوع الثالث','الأسبوع الرابع','سحب','سلفة','مولدة','روضة','أمي','كهرباء','طباعة','أخرى'];
+const RECURRING_HINT=['مولدة','روضة','أمي','كهرباء','إنترنت','انترنت','ايجار','إيجار','الأسبوع'];
 const KEY='sijil-v1';
+const THEME_KEY='sijil-theme';
 const $=id=>document.getElementById(id);
+
 const APPS_SCRIPT_CODE=`// الصق هذا الكود في script.google.com ثم Deploy -> Web app
 // Execute as: Me | Who has access: Anyone
 const FOLDER_NAME = 'SijilBackup';
@@ -89,7 +214,7 @@ function getFolder() {
   return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
 }
 
-function upsertFile(folder, name, content) {
+function upsertText(folder, name, content) {
   const it = folder.getFilesByName(name);
   if (it.hasNext()) {
     const f = it.next();
@@ -97,6 +222,16 @@ function upsertFile(folder, name, content) {
     return f;
   }
   return folder.createFile(name, content, MimeType.PLAIN_TEXT);
+}
+
+function upsertBinary(folder, name, base64, mimeType) {
+  const blob = Utilities.newBlob(Utilities.base64Decode(base64), mimeType, name);
+  const it = folder.getFilesByName(name);
+  if (it.hasNext()) {
+    const f = it.next();
+    f.setTrashed(true);
+  }
+  return folder.createFile(blob);
 }
 
 function json(obj) {
@@ -131,9 +266,17 @@ function doPost(e) {
     if (body.action !== 'save') return json({ ok: false, error: 'unknown_action' });
     const folder = getFolder();
     const name = body.filename || 'sijil-drive-backup.json';
-    upsertFile(folder, name, body.data);
+    upsertText(folder, name, body.data);
     if (body.daily && body.date) {
-      upsertFile(folder, 'sijil-' + body.date + '.json', body.data);
+      upsertText(folder, 'sijil-' + body.date + '.json', body.data);
+    }
+    if (body.excelBase64) {
+      upsertBinary(
+        folder,
+        body.excelName || 'sijil-latest.xlsx',
+        body.excelBase64,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
     }
     return json({ ok: true, updatedAt: new Date().toISOString() });
   } catch (err) {
@@ -143,26 +286,97 @@ function doPost(e) {
 
 let db={months:{}};
 try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+if(!db.months)db.months={};
 const now=new Date();
 let year=Math.max(2026,now.getFullYear()),month=now.getMonth(),tab='days';
+let expQuery='',expTypeFilter='',sumQuery='';
+let activeNumInput=null,toastTimer=null,undoAction=null;
+let hideDriveTip=false,hideStaleTip=false;
+try{hideDriveTip=sessionStorage.getItem('hideDriveTip')==='1';hideStaleTip=sessionStorage.getItem('hideStaleTip')==='1'}catch(e){}
+
 const pad=n=>String(n).padStart(2,'0');
 const iso=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
 const today=()=>{const t=new Date();return iso(t.getFullYear(),t.getMonth(),t.getDate())};
 const label=e=>e.type==='أخرى'&&e.note?e.note:e.type;
 const key=(y,m)=>y+'-'+(m+1);
+const num=s=>{s=String(s||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[^0-9]/g,'');return s?Number(s):0};
+const fmt=n=>Math.round(n||0).toLocaleString('en-US');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hasData=()=>Object.keys(db.months).length>0;
+
+function ensureMeta(){if(!db.meta)db.meta={};return db.meta}
+function getAllTypes(){
+ const m=db.meta||{},base=Array.isArray(m.types)&&m.types.length?m.types:DEFAULT_TYPES;
+ return [...new Set(base.filter(Boolean))];
+}
+function getHiddenTypes(){const m=db.meta||{};return Array.isArray(m.hiddenTypes)?m.hiddenTypes:[]}
+function getVisibleTypes(){
+ const hid=new Set(getHiddenTypes()),vis=getAllTypes().filter(t=>!hid.has(t));
+ return vis.length?vis:DEFAULT_TYPES;
+}
+function getGoal(){return Number((db.meta&&db.meta.goal)||0)}
 function data(y,m){return db.months[key(y,m)]||{days:{},exp:[],closed:false}}
 function edit(){const k=key(year,month);return db.months[k]||(db.months[k]={days:{},exp:[],closed:false})}
-function hasData(){return Object.keys(db.months).length>0}
+function ensureYearOption(y){if(![...$('y').options].some(o=>+o.value===y))$('y').add(new Option(y,y))}
 
+/* === النسبة ثابتة 50% (total / 2) كما طلب المستخدم === */
+function totals(d){
+ let am=0,pm=0,work=0,bestDay=0,bestDayNum=0;
+ for(const k in d.days){
+  const x=d.days[k],a=x.a||0,p=x.p||0,s=a+p;
+  am+=a;pm+=p;if(s>0)work++;
+  if(s>bestDay){bestDay=s;bestDayNum=Number(k)}
+ }
+ let spent=0;const names={};
+ for(const e of d.exp){spent+=e.amount;const n=label(e);names[n]=(names[n]||0)+e.amount}
+ const total=am+pm,share=total/2;
+ return {am,pm,total,share,spent,net:share-spent,work,names,bestDay,bestDayNum}
+}
+function rolloverBefore(y,m){
+ let sum=0;const targetIdx=y*12+m;
+ for(const k in db.months){
+  const [ky,km]=k.split('-').map(Number);
+  if(ky*12+(km-1)<targetIdx){
+   sum+=totals(db.months[k]).net;
+  }
+ }
+ return sum;
+}
+
+/* === Theme / Dark Mode === */
+function getTheme(){try{return localStorage.getItem(THEME_KEY)||'auto'}catch(e){return 'auto'}}
+function applyTheme(pref){
+ const mode=pref||getTheme();
+ const isDark=mode==='dark'||(mode==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+ document.documentElement.classList.toggle('dark',isDark);
+ try{if(window.Android&&Android.setStatusBarColor)Android.setStatusBarColor(isDark?'#0b2e1a':'#14532d')}catch(e){}
+}
+function setTheme(mode){
+ try{localStorage.setItem(THEME_KEY,mode)}catch(e){}
+ applyTheme(mode);
+}
+if(window.matchMedia){
+ const mq=window.matchMedia('(prefers-color-scheme: dark)');
+ if(mq.addEventListener)mq.addEventListener('change',()=>{if(getTheme()==='auto')applyTheme('auto')});
+}
+
+/* === Toast + Undo === */
+function showToast(msg,undoFn){
+ clearTimeout(toastTimer);
+ $('toastMsg').textContent=msg;
+ undoAction=undoFn||null;
+ $('toastUndo').style.display=undoAction?'inline-block':'none';
+ $('toast').classList.add('show');
+ toastTimer=setTimeout(()=>{$('toast').classList.remove('show');undoAction=null},undoAction?6000:2800);
+}
+$('toastUndo').onclick=()=>{if(undoAction){const fn=undoAction;undoAction=null;clearTimeout(toastTimer);$('toast').classList.remove('show');fn()}};
+
+/* === Google Drive Auto-Backup === */
 let driveTimer=null,syncBusy=false,driveMsg='',driveMsgOk=true;
-let dStatus={safLinked:false,cloudLinked:false,scriptUrl:'',hasToken:false,autoEnabled:true,dailyCopy:true,pending:false,lastOk:'',lastMode:'',lastError:'',online:true};
+let dStatus={safLinked:false,cloudLinked:false,scriptUrl:'',hasToken:false,autoEnabled:true,dailyCopy:true,excelSync:false,pending:false,lastOk:'',lastOkMs:0,lastMode:'',lastError:'',online:true};
 
 function refreshDriveStatus(){
- try{
-  if(window.Android&&Android.driveStatus){
-   dStatus=JSON.parse(Android.driveStatus());
-  }
- }catch(e){}
+ try{if(window.Android&&Android.driveStatus)dStatus=JSON.parse(Android.driveStatus())}catch(e){}
  updateDriveHeader();
 }
 function isDriveLinked(){return !!(dStatus.safLinked||dStatus.cloudLinked)}
@@ -175,7 +389,7 @@ function updateDriveHeader(){
  else if(dStatus.pending&&!dStatus.online){btn.textContent='📴 بانتظار النت';btn.classList.add('warn')}
  else if(dStatus.pending&&dStatus.lastError){btn.textContent='⚠️ فشل النسخ';btn.classList.add('err')}
  else if(dStatus.pending||driveTimer){btn.textContent='⏳ بانتظار الرفع';btn.classList.add('warn')}
- else if(dStatus.lastOk){btn.textContent='☁️ تم النسخ';}
+ else if(dStatus.lastOk){btn.textContent='☁️ تم النسخ'}
  else{btn.textContent='☁️ Drive مربوط';btn.classList.add('off')}
  const st=$('dstat');if(st)st.outerHTML=lastDriveHtml();
 }
@@ -187,17 +401,29 @@ function persist(){
   updateDriveHeader();
  }
 }
+function makeExcelBase64(){
+ try{
+  const b=workbook();let bin='';
+  for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+  return btoa(bin);
+ }catch(e){return ''}
+}
 function driveNow(){
  clearTimeout(driveTimer);driveTimer=null;
  if(!hasData()||!isDriveLinked()||!dStatus.autoEnabled)return;
  syncBusy=true;updateDriveHeader();
- Android.queueBackup(JSON.stringify(db));
+ if(dStatus.excelSync&&window.Android&&Android.queueBackupWithExcel){
+  Android.queueBackupWithExcel(JSON.stringify(db),makeExcelBase64());
+ }else{
+  Android.queueBackup(JSON.stringify(db));
+ }
 }
 window.flushDrive=function(){
  if(driveTimer||dStatus.pending){
   clearTimeout(driveTimer);driveTimer=null;
   if(hasData()&&isDriveLinked()&&dStatus.autoEnabled){
-   Android.queueBackup(JSON.stringify(db));
+   if(dStatus.excelSync&&window.Android&&Android.queueBackupWithExcel)Android.queueBackupWithExcel(JSON.stringify(db),makeExcelBase64());
+   else Android.queueBackup(JSON.stringify(db));
   }
  }
 };
@@ -215,7 +441,7 @@ window.driveSyncDone=function(ok,err,statusJson){
  driveMsg=ok?'✓ تم النسخ الاحتياطي إلى Google Drive بنجاح':(err||dStatus.lastError||'تعذر النسخ إلى Drive');
  updateDriveHeader();
  if($('driveModal').classList.contains('open'))renderDriveModal();
- else if(!ok)alert(driveMsg);
+ else showToast(driveMsg);
 };
 window.driveStatusChanged=function(statusJson){
  syncBusy=false;
@@ -227,21 +453,37 @@ window.driveLinkedNow=function(statusJson){
  try{if(statusJson)dStatus=JSON.parse(statusJson)}catch(e){}
  driveMsgOk=true;driveMsg='✓ تم ربط ملف Google Drive بنجاح';
  updateDriveHeader();
- if(hasData())driveNow();
- render();
+ if(!hasData()){Android.driveReadSaf()}
+ else driveNow();
+ render(true);
  if($('driveModal').classList.contains('open'))renderDriveModal();
 };
 window.driveTestDone=function(ok,msg){
  driveMsgOk=!!ok;driveMsg=msg||(ok?'✓ الاتصال ناجح':'فشل الاتصال');
  if($('driveModal').classList.contains('open'))renderDriveModal();
 };
+window.remoteBackupFound=function(ok,dataOrErr){
+ if(!ok)return;
+ if(!hasData()){
+  try{
+   const o=JSON.parse(dataOrErr);
+   if(o&&o.months&&Object.keys(o.months).length>0){
+    if(confirm('تم العثور على نسخة احتياطية على Google Drive ('+Object.keys(o.months).length+' شهر).\nهل تريد استرجاعها الآن؟')){
+     window.closeAnyModal();
+     db=o;persist();render(false);showToast('✓ تم استرجاع البيانات من Google Drive');
+    }
+   }
+  }catch(e){}
+ }
+};
 window.restoreFromCloud=function(ok,dataOrErr){
  if(!ok){driveMsgOk=false;driveMsg=dataOrErr||'تعذر الاسترجاع من Google Drive';if($('driveModal').classList.contains('open'))renderDriveModal();else alert(driveMsg);return}
- window.closeDriveModal();
+ window.closeAnyModal();
  restore(dataOrErr);
 };
-window.onAppResume=function(){
+window.onAppResume=function(shouldLock){
  refreshDriveStatus();
+ if(shouldLock)showLockScreen();
  if(today()!==openedOn)goToday();
 };
 window.addEventListener('online',()=>{
@@ -249,17 +491,64 @@ window.addEventListener('online',()=>{
  if(hasData()&&isDriveLinked()&&dStatus.autoEnabled&&dStatus.pending)driveNow();
 });
 
-function openDriveModal(){
- driveMsg='';
- refreshDriveStatus();
- $('driveModal').classList.add('open');
- renderDriveModal();
-}
-window.closeDriveModal=function(){
- const m=$('driveModal');
- if(m.classList.contains('open')){m.classList.remove('open');return true}
+/* === Modals helper === */
+function openModal(id){$(id).classList.add('open')}
+window.closeAnyModal=function(){
+ for(const id of ['editExpModal','copyModal','settingsModal','driveModal']){
+  if($(id).classList.contains('open')){$(id).classList.remove('open');return true}
+ }
  return false;
 };
+document.querySelectorAll('.modal').forEach(m=>{
+ m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')});
+});
+document.querySelectorAll('[data-close]').forEach(b=>{
+ b.onclick=()=>$(b.dataset.close).classList.remove('open');
+});
+
+/* === Lock Screen === */
+let lockBuf='',lockBioAvail=false,lockBioEnabled=true;
+function getLockStatus(){
+ try{if(window.Android&&Android.lockStatus)return JSON.parse(Android.lockStatus())}catch(e){}
+ return {enabled:false,bioAvailable:false,bioEnabled:false};
+}
+function updateLockDots(){
+ const box=$('lockDots');let h='';
+ const n=Math.max(4,lockBuf.length);
+ for(let i=0;i<n;i++)h+=`<span class="${i<lockBuf.length?'f':''}"></span>`;
+ box.innerHTML=h;
+}
+function showLockScreen(){
+ const st=getLockStatus();if(!st.enabled)return;
+ lockBioAvail=st.bioAvailable;lockBioEnabled=st.bioEnabled;
+ lockBuf='';updateLockDots();
+ $('lockMsg').textContent='أدخل رمز PIN للدخول';
+ $('bioKey').style.visibility=(lockBioAvail&&lockBioEnabled)?'visible':'hidden';
+ $('lockScreen').classList.add('open');
+ if(lockBioAvail&&lockBioEnabled&&window.Android&&Android.promptBiometric){
+  setTimeout(()=>Android.promptBiometric(),200);
+ }
+}
+window.onBiometricResult=function(ok,msg){
+ if(ok){$('lockScreen').classList.remove('open');lockBuf='';return}
+ if(msg)$('lockMsg').textContent=msg;
+};
+$('lockPad').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const k=b.dataset.k;
+ if(k==='bio'){if(lockBioAvail&&lockBioEnabled&&window.Android)Android.promptBiometric();return}
+ if(k==='del'){lockBuf=lockBuf.slice(0,-1);updateLockDots();return}
+ if(lockBuf.length>=6)return;
+ lockBuf+=k;updateLockDots();
+ if(lockBuf.length>=4&&window.Android&&Android.verifyPin(lockBuf)){
+  $('lockScreen').classList.remove('open');lockBuf='';
+ }else if(lockBuf.length===6){
+  $('lockMsg').textContent='الرمز غير صحيح — حاول مرة أخرى';
+  lockBuf='';setTimeout(updateLockDots,180);
+ }
+});
+
+/* === Drive Modal === */
 function modeLabel(m){
  if(m==='both')return 'سحابي مباشر + ملف Drive';
  if(m==='cloud')return 'سحابي مباشر (Apps Script)';
@@ -275,6 +564,9 @@ function renderDriveModal(){
  else if(linked&&dStatus.lastOk)badge='<span class="badge ok">✓ مربوط ونشط</span>';
  else if(linked)badge='<span class="badge ok">مربوط</span>';
 
+ let snaps=[];try{if(window.Android&&Android.listSnapshots)snaps=JSON.parse(Android.listSnapshots())}catch(e){}
+ const snapHtml=snaps.length?snaps.map(s=>`<div class="line"><span>${esc(s.label)} (${s.sizeKb} KB)</span><button class="ghost" data-snap="${esc(s.id)}">استرجاع</button></div>`).join(''):'<div class="muted">لا توجد نسخ محلية محفوظة بعد.</div>';
+
  const msgHtml=driveMsg?`<div class="${driveMsgOk?'okbox':'errbox'}">${esc(driveMsg)}</div>`:'';
  const errHtml=(!driveMsg&&dStatus.lastError)?`<div class="errbox">آخر خطأ: ${esc(dStatus.lastError)}</div>`:'';
  const tokenHint=dStatus.hasToken?'الرمز محفوظ — اتركه فارغاً للإبقاء عليه':'اختياري (اتركه فارغاً إذا لم تضعه في السكربت)';
@@ -283,10 +575,11 @@ function renderDriveModal(){
   <div class="card">
    <div class="row" style="justify-content:space-between"><b>حالة النسخ التلقائي</b><span style="flex:0 0 auto">${badge}</span></div>
    <label style="margin-top:6px">آخر نسخة ناجحة: <b class="ltr">${dStatus.lastOk||'لم تتم بعد'}</b> ${dStatus.lastMode?'('+esc(modeLabel(dStatus.lastMode))+')':''}</label>
-   ${dStatus.pending?'<label style="color:#92400e;margin-top:4px">⏳ توجد تعديلات لم تُرفع بعد (تُرفع تلقائياً عند توفر النت).</label>':''}
+   ${dStatus.pending?'<label style="color:var(--bar-warn-fg);margin-top:4px">⏳ توجد تعديلات لم تُرفع بعد (تُرفع تلقائياً عند توفر النت).</label>':''}
    ${errHtml}${msgHtml}
    <label class="check" style="margin-top:8px"><input type="checkbox" id="dAuto" ${dStatus.autoEnabled?'checked':''}>تفعيل النسخ التلقائي (عند التعديل والحفظ والخروج)</label>
-   <label class="check"><input type="checkbox" id="dDaily" ${dStatus.dailyCopy?'checked':''}>حفظ نسخة يومية إضافية بالتاريخ (للطريقة المباشرة)</label>
+   <label class="check"><input type="checkbox" id="dDaily" ${dStatus.dailyCopy?'checked':''}>حفظ نسخة يومية إضافية بالتاريخ</label>
+   <label class="check"><input type="checkbox" id="dExcel" ${dStatus.excelSync?'checked':''}>رفع نسخة Excel تلقائياً مع النسخ السحابي</label>
    <div class="row" style="margin-top:8px">
     <button class="primary smallbtn" id="dSyncNow" ${linked?'':'disabled'}>☁️ نسخ الآن</button>
     <button class="smallbtn" id="dRestoreAny" ${linked?'':'disabled'}>⬇️ استرجاع من Drive</button>
@@ -295,7 +588,7 @@ function renderDriveModal(){
 
   <div class="card">
    <div class="sec-title">1️⃣ نسخ سحابي مباشر عبر الإنترنت (الأفضل)</div>
-   <div class="muted">يرفع النسخة تلقائياً بالخلفية إلى مجلد <b>SijilBackup</b> في حسابك بـ Google Drive، حتى لو أغلقت التطبيق وأنت بدون نت يُرفع تلقائياً عند عودة النت.</div>
+   <div class="muted">يرفع النسخة تلقائياً بالخلفية لمجلد <b>SijilBackup</b> في Google Drive، وحتى لو أغلقت التطبيق بدون نت تُرفع تلقائياً أول ما يرجع النت.</div>
    <label style="margin-top:8px">رابط Google Apps Script Web App</label>
    <input id="dUrl" class="ltr" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(dStatus.scriptUrl)}">
    <label style="margin-top:6px">الرمز السري (اختياري)</label>
@@ -308,114 +601,371 @@ function renderDriveModal(){
    <details style="margin-top:10px">
     <summary>كيف أحصل على الرابط؟ (خطوات سريعة لمرة واحدة)</summary>
     <div class="muted" style="margin-top:6px">
-     1. افتح <b>script.google.com</b> من المتصفح وسجّل دخول بحسابك، واضغط <b>New project</b>.<br>
-     2. امسح الموجود والصق الكود أدناه، واضغط <b>Save</b>.<br>
-     3. اضغط <b>Deploy → New deployment</b>، اختر النوع <b>Web app</b>، واجعل:<br>
-     • Execute as: <b>Me</b><br>
-     • Who has access: <b>Anyone</b><br>
+     1. افتح <b>script.google.com</b> وسجّل دخول بحسابك واضغط <b>New project</b>.<br>
+     2. امسح الموجود والصق الكود أدناه ثم اضغط <b>Save</b>.<br>
+     3. اضغط <b>Deploy → New deployment</b> → اختر <b>Web app</b> واجعل:<br>
+     • Execute as: <b>Me</b> &nbsp;|&nbsp; Who has access: <b>Anyone</b><br>
      4. اضغط <b>Deploy</b>، وافق على الصلاحية، وانسخ رابط <b>Web app URL</b> والصقه هنا.
     </div>
-    <pre class="code" id="scriptCodeBox">${esc(APPS_SCRIPT_CODE)}</pre>
+    <pre class="code">${esc(APPS_SCRIPT_CODE)}</pre>
     <button class="smallbtn" id="dCopyCode">📋 نسخ كود السكربت</button>
    </details>
   </div>
 
   <div class="card">
    <div class="sec-title">2️⃣ ربط ملف عبر تطبيق Google Drive (بدون إعدادات)</div>
-   <div class="muted">يعتمد على تطبيق الملفات وGoogle Drive على موبايلك. إذا لم ينجح الحفظ التلقائي على جهازك، استخدم الطريقة الأولى بالأعلى.</div>
+   <div class="muted">يعتمد على تطبيق الملفات وGoogle Drive على موبايلك.</div>
    <label style="margin-top:6px">الحالة: <b>${dStatus.safLinked?'مربوط بملف Drive':'غير مربوط'}</b></label>
    <button class="smallbtn" id="dLinkSaf" style="margin-top:8px">${dStatus.safLinked?'تغيير ملف Google Drive':'ربط ملف Google Drive'}</button>
    ${dStatus.safLinked?`<div class="row" style="margin-top:6px"><button class="smallbtn" id="dReadSaf">استرجاع من الملف</button><button class="danger smallbtn" id="dUnlinkSaf">فك الربط</button></div>`:''}
   </div>
+
+  <div class="card">
+   <div class="sec-title">🕒 آخر 5 نسخ محلية تلقائية</div>
+   <div class="muted">نسخ طوارئ محفوظة تلقائياً داخل الموبايل.</div>
+   ${snapHtml}
+  </div>
  `;
 }
-
+function openDriveModal(){driveMsg='';refreshDriveStatus();openModal('driveModal');renderDriveModal()}
+$('driveTop').onclick=openDriveModal;
 $('driveBody').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='dSaveCfg'){
-  const url=$('dUrl').value.trim();
-  const tokRaw=$('dToken').value;
+  const url=$('dUrl').value.trim(),tokRaw=$('dToken').value;
   const tok=(tokRaw===''&&dStatus.hasToken)?null:tokRaw;
-  const auto=$('dAuto').checked,daily=$('dDaily').checked;
-  const res=JSON.parse(Android.driveConfig(url,tok,auto,daily));
+  const auto=$('dAuto').checked,daily=$('dDaily').checked,xls=$('dExcel').checked;
+  const res=JSON.parse(Android.driveConfig(url,tok,auto,daily,xls));
   if(!res.ok){driveMsgOk=false;driveMsg=res.error;renderDriveModal();return}
   dStatus=res.status;driveMsgOk=true;driveMsg='✓ تم حفظ الإعدادات بنجاح';
   updateDriveHeader();renderDriveModal();
-  if(auto&&hasData()&&isDriveLinked()){
+  if(!hasData()&&dStatus.cloudLinked){Android.driveCheckRemote()}
+  else if(auto&&hasData()&&isDriveLinked()){
    syncBusy=true;updateDriveHeader();
-   Android.driveSyncNow(JSON.stringify(db));
+   const b64=xls?makeExcelBase64():null;
+   if(b64)Android.driveSyncNowWithExcel(JSON.stringify(db),b64);
+   else Android.driveSyncNow(JSON.stringify(db));
   }
- }else if(b.id==='dTest'){
-  driveMsgOk=true;driveMsg='⏳ جاري اختبار الاتصال...';renderDriveModal();
-  Android.driveTestScript();
- }else if(b.id==='dSyncNow'){
+ }else if(b.id==='dTest'){driveMsgOk=true;driveMsg='⏳ جاري اختبار الاتصال...';renderDriveModal();Android.driveTestScript()}
+ else if(b.id==='dSyncNow'){
   if(!hasData()){driveMsgOk=false;driveMsg='لا توجد بيانات لحفظها بعد';renderDriveModal();return}
   syncBusy=true;driveMsgOk=true;driveMsg='⏳ جاري رفع النسخة إلى Google Drive...';
   updateDriveHeader();renderDriveModal();
-  Android.driveSyncNow(JSON.stringify(db));
+  if(dStatus.excelSync)Android.driveSyncNowWithExcel(JSON.stringify(db),makeExcelBase64());
+  else Android.driveSyncNow(JSON.stringify(db));
  }else if(b.id==='dRestoreAny'){
   driveMsgOk=true;driveMsg='⏳ جاري جلب النسخة من Google Drive...';renderDriveModal();
-  if(dStatus.cloudLinked)Android.driveReadCloud();
-  else Android.driveReadSaf();
- }else if(b.id==='dLinkSaf'){
-  Android.driveLink('sijil-drive-backup.json');
- }else if(b.id==='dReadSaf'){
-  driveMsgOk=true;driveMsg='⏳ جاري قراءة الملف...';renderDriveModal();
-  Android.driveReadSaf();
- }else if(b.id==='dUnlinkSaf'){
-  if(confirm('فك ربط ملف Google Drive؟'))Android.driveUnlinkSaf();
- }else if(b.id==='dClearScript'){
-  if(confirm('مسح رابط السكربت والرمز السري؟')){driveMsg='';Android.driveClearScript()}
- }else if(b.id==='dCopyCode'){
-  Android.copyText(APPS_SCRIPT_CODE);
- }
+  if(dStatus.cloudLinked)Android.driveReadCloud();else Android.driveReadSaf();
+ }else if(b.id==='dLinkSaf'){Android.driveLink('sijil-drive-backup.json')}
+ else if(b.id==='dReadSaf'){driveMsgOk=true;driveMsg='⏳ جاري قراءة الملف...';renderDriveModal();Android.driveReadSaf()}
+ else if(b.id==='dUnlinkSaf'){if(confirm('فك ربط ملف Google Drive؟'))Android.driveUnlinkSaf()}
+ else if(b.id==='dClearScript'){if(confirm('مسح رابط السكربت والرمز السري؟')){driveMsg='';Android.driveClearScript()}}
+ else if(b.id==='dCopyCode'){Android.copyText(APPS_SCRIPT_CODE)}
+ else if(b.dataset.snap){Android.restoreSnapshot(b.dataset.snap)}
 });
 $('driveBody').addEventListener('change',e=>{
- if(e.target.id==='dAuto'||e.target.id==='dDaily'){
-  const res=JSON.parse(Android.driveConfig(dStatus.scriptUrl,null,$('dAuto').checked,$('dDaily').checked));
+ if(e.target.id==='dAuto'||e.target.id==='dDaily'||e.target.id==='dExcel'){
+  const res=JSON.parse(Android.driveConfig(dStatus.scriptUrl,null,$('dAuto').checked,$('dDaily').checked,$('dExcel').checked));
   if(res.ok){dStatus=res.status;updateDriveHeader()}
  }
 });
-$('driveTop').onclick=openDriveModal;
-$('closeDriveModal').onclick=()=>window.closeDriveModal();
-$('driveModal').addEventListener('click',e=>{if(e.target.id==='driveModal')window.closeDriveModal()});
 
-function num(s){s=String(s).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[^0-9]/g,'');return s?Number(s):0}
-const fmt=n=>Math.round(n).toLocaleString('en-US');
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function totals(d){
- let am=0,pm=0,work=0;
- for(const k in d.days){const x=d.days[k];am+=x.a||0;pm+=x.p||0;if((x.a||0)+(x.p||0)>0)work++}
- let spent=0;const names={};
- for(const e of d.exp){spent+=e.amount;const n=label(e);names[n]=(names[n]||0)+e.amount}
- const total=am+pm,share=total/2;
- return {am,pm,total,share,spent,net:share-spent,work,names}
+/* === Settings Modal (Theme, Goal, Types, Lock) === */
+function renderSettingsModal(){
+ const th=getTheme(),goal=getGoal(),types=getAllTypes(),hid=new Set(getHiddenTypes()),lock=getLockStatus();
+ $('settingsBody').innerHTML=`
+  <div class="card">
+   <div class="sec-title">🌙 المظهر</div>
+   <div class="row">
+    <button class="smallbtn ${th==='auto'?'primary':''}" data-th="auto">تلقائي</button>
+    <button class="smallbtn ${th==='light'?'primary':''}" data-th="light">فاتح</button>
+    <button class="smallbtn ${th==='dark'?'primary':''}" data-th="dark">داكن</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="sec-title">🎯 الهدف الشهري (مجموع الشغل)</div>
+   <div class="muted">نسبتك تبقى ثابتة 50% تلقائياً. اترك الهدف 0 لإخفاء شريط الإنجاز.</div>
+   <div class="row" style="margin-top:6px">
+    <input id="setGoal" inputmode="numeric" placeholder="مثلاً 1,000,000" value="${goal?fmt(goal):''}">
+    <button class="primary smallbtn" id="saveGoal" style="flex:0 0 auto;width:auto">حفظ</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="sec-title">🏷️ تخصيص أنواع المصاريف</div>
+   <div class="muted">اضغط على النوع لإخفائه أو إظهاره في قائمة الإضافة. تُحفظ مع نسخة Google Drive.</div>
+   <div style="margin-top:6px">${types.map(t=>`<span class="type-pill ${hid.has(t)?'hid':''}"><button data-togtype="${esc(t)}">${hid.has(t)?'👁️‍🗨️':'✓'} ${esc(t)}</button>${DEFAULT_TYPES.includes(t)?'':`<button data-rmtype="${esc(t)}" style="color:var(--neg)">✕</button>`}</span>`).join('')}</div>
+   <div class="row" style="margin-top:8px">
+    <input id="newType" placeholder="أضف نوع مصروف جديد...">
+    <button class="primary smallbtn" id="addType" style="flex:0 0 auto;width:auto">إضافة</button>
+   </div>
+   <button class="smallbtn" id="resetTypes" style="margin-top:6px">استعادة الأنواع الافتراضية</button>
+  </div>
+
+  <div class="card">
+   <div class="sec-title">🔐 قفل التطبيق (PIN + البصمة)</div>
+   <label>الحالة: <b>${lock.enabled?'مفعّل 🔒':'غير مفعّل'}</b></label>
+   ${lock.enabled?`
+    ${lock.bioAvailable?`<label class="check" style="margin-top:6px"><input type="checkbox" id="setBio" ${lock.bioEnabled?'checked':''}>السماح بالفتح بالبصمة</label>`:''}
+    <div class="row" style="margin-top:8px">
+     <input id="curPin" type="password" inputmode="numeric" maxlength="6" placeholder="الرمز الحالي لإيقافه">
+     <button class="danger smallbtn" id="offPin" style="flex:0 0 auto;width:auto">إلغاء القفل</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+     <input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="رمز جديد (4-6 أرقام)">
+     <button class="primary smallbtn" id="changePin" style="flex:0 0 auto;width:auto">تغيير</button>
+    </div>
+   `:`
+    <div class="muted" style="margin-top:4px">اختر رمز PIN من 4 إلى 6 أرقام لحماية بياناتك المالية.</div>
+    <div class="row" style="margin-top:6px">
+     <input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="رمز جديد (4-6 أرقام)">
+     <button class="primary smallbtn" id="onPin" style="flex:0 0 auto;width:auto">تفعيل</button>
+    </div>
+    ${lock.bioAvailable?`<label class="check" style="margin-top:4px"><input type="checkbox" id="setBio" checked>تفعيل البصمة أيضاً</label>`:''}
+   `}
+  </div>
+
+  <div class="card" style="text-align:center">
+   <div class="muted">سجل الشغل — الإصدار <b>1.4</b> &nbsp;|&nbsp; نسبتك ثابتة 50%</div>
+  </div>
+ `;
 }
-const stat=(l,v)=>`<div>${l}<b class="${v<0?'neg':''}">${fmt(v)}</b></div>`;
+$('setBtn').onclick=()=>{openModal('settingsModal');renderSettingsModal()};
+$('settingsBody').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.th){setTheme(b.dataset.th);renderSettingsModal();render(true);return}
+ if(b.id==='saveGoal'){
+  ensureMeta().goal=num($('setGoal').value);persist();renderSettingsModal();render(true);showToast('✓ تم حفظ الهدف الشهري');
+ }else if(b.id==='addType'){
+  const v=$('newType').value.trim();if(!v)return;
+  const m=ensureMeta(),list=getAllTypes();
+  if(!list.includes(v))list.push(v);
+  m.types=list;m.hiddenTypes=getHiddenTypes().filter(x=>x!==v);
+  persist();renderSettingsModal();render(true);
+ }else if(b.dataset.togtype){
+  const t=b.dataset.togtype,m=ensureMeta(),hid=new Set(getHiddenTypes());
+  if(hid.has(t))hid.delete(t);else hid.add(t);
+  m.hiddenTypes=[...hid];persist();renderSettingsModal();render(true);
+ }else if(b.dataset.rmtype){
+  const t=b.dataset.rmtype,m=ensureMeta();
+  m.types=getAllTypes().filter(x=>x!==t);
+  m.hiddenTypes=getHiddenTypes().filter(x=>x!==t);
+  persist();renderSettingsModal();render(true);
+ }else if(b.id==='resetTypes'){
+  if(confirm('استعادة الأنواع الافتراضية؟')){const m=ensureMeta();m.types=[...DEFAULT_TYPES];m.hiddenTypes=[];persist();renderSettingsModal();render(true)}
+ }else if(b.id==='onPin'||b.id==='changePin'){
+  const p=($('newPin').value||'').trim(),bio=$('setBio')?$('setBio').checked:true;
+  if(!/^\d{4,6}$/.test(p)){alert('أدخل من 4 إلى 6 أرقام فقط');return}
+  if(window.Android&&Android.setPin(p,bio)){showToast('✓ تم تفعيل/تغيير رمز القفل');renderSettingsModal()}
+  else alert('تعذر حفظ الرمز');
+ }else if(b.id==='offPin'){
+  const cur=($('curPin').value||'').trim();
+  if(window.Android&&Android.disablePin(cur)){showToast('✓ تم إلغاء قفل التطبيق');renderSettingsModal()}
+  else alert('الرمز الحالي غير صحيح');
+ }
+});
+$('settingsBody').addEventListener('change',e=>{
+ if(e.target.id==='setBio'&&window.Android&&Android.setBioEnabled)Android.setBioEnabled(e.target.checked);
+});
+
+/* === Edit Expense Modal === */
+let editingExp={y:0,m:0,i:-1};
+function openEditExpense(idx){
+ const d=data(year,month),e=d.exp[idx];if(!e||d.closed)return;
+ editingExp={y:year,m:month,i:idx};
+ const types=[...new Set([...getVisibleTypes(),e.type])];
+ $('editExpBody').innerHTML=`
+  <div class="card">
+   <label>نوع المصروف</label>
+   <select id="eeType" style="margin-bottom:8px">${types.map(x=>`<option ${x===e.type?'selected':''}>${esc(x)}</option>`).join('')}</select>
+   <label>المبلغ</label>
+   <input id="eeAmt" inputmode="numeric" value="${fmt(e.amount)}">
+   <div class="chips" style="margin-bottom:8px">
+    <button class="chip" data-eeadd="5000">+5,000</button>
+    <button class="chip" data-eeadd="10000">+10,000</button>
+    <button class="chip" data-eeadd="25000">+25,000</button>
+   </div>
+   <label>التاريخ</label>
+   <input id="eeDate" type="date" value="${iso(year,month,e.day)}" style="margin-bottom:8px">
+   <label>ملاحظة / اسم المصروف (إذا كان أخرى)</label>
+   <input id="eeNote" value="${esc(e.note||'')}" style="margin-bottom:10px">
+   <button class="primary" id="eeSave">💾 حفظ التعديل</button>
+  </div>
+ `;
+ openModal('editExpModal');
+}
+$('editExpBody').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.eeadd){
+  const v=num($('eeAmt').value)+Number(b.dataset.eeadd);
+  $('eeAmt').value=fmt(v);return;
+ }
+ if(b.id==='eeSave'){
+  const a=num($('eeAmt').value),when=$('eeDate').value;
+  if(!a){alert('اكتب المبلغ');return}
+  if(!when){alert('اختر التاريخ');return}
+  const [wy,wm,day]=when.split('-').map(Number);
+  if(wy<2026){alert('التاريخ غير صحيح');return}
+  if(data(wy,wm-1).closed){alert('شهر '+MONTHS[wm-1]+' '+wy+' مقفل');return}
+  const src=db.months[key(editingExp.y,editingExp.m)];
+  if(!src)return;
+  src.exp.splice(editingExp.i,1);
+  ensureYearOption(wy);
+  const type=$('eeType').value,note=$('eeNote').value.trim();
+  const destKey=key(wy,wm-1);
+  if(!db.months[destKey])db.months[destKey]={days:{},exp:[],closed:false};
+  db.months[destKey].exp.push({type,amount:a,day,note});
+  year=wy;month=wm-1;
+  persist();window.closeAnyModal();render(true);showToast('✓ تم تعديل المصروف');
+ }
+});
+
+/* === Copy Recurring Expenses from Previous Month === */
+function openCopyModal(){
+ if(data(year,month).closed){alert('الشهر الحالي مقفل');return}
+ const py=month===0?year-1:year,pm=month===0?11:month-1;
+ const prev=data(py,pm);
+ if(!prev.exp.length){alert('لا توجد مصاريف في شهر '+MONTHS[pm]+' '+py);return}
+ const maxDay=new Date(year,month+1,0).getDate();
+ const isLikely=e=>RECURRING_HINT.some(h=>e.type.includes(h)||(e.note&&e.note.includes(h)));
+ $('copyBody').innerHTML=`
+  <div class="card">
+   <div class="muted" style="margin-bottom:6px">اختر المصاريف التي تريد نسخها من <b>${MONTHS[pm]} ${py}</b> إلى <b>${MONTHS[month]} ${year}</b> (يمكنك تعديل مبالغها بعد النسخ):</div>
+   ${prev.exp.map((e,i)=>`<label class="check" style="border-top:1px solid var(--border);padding:8px 0">
+    <input type="checkbox" class="cpChk" value="${i}" ${isLikely(e)?'checked':''}>
+    <span style="flex:1"><b>${esc(label(e))}</b> — ${fmt(e.amount)} <span class="muted">(${Math.min(e.day,maxDay)}/${month+1})</span></span>
+   </label>`).join('')}
+   <button class="primary" id="cpDo" style="margin-top:10px">📋 نسخ المحدد</button>
+  </div>
+ `;
+ openModal('copyModal');
+}
+$('copyBody').addEventListener('click',e=>{
+ if(e.target.id!=='cpDo')return;
+ const py=month===0?year-1:year,pm=month===0?11:month-1,prev=data(py,pm);
+ const maxDay=new Date(year,month+1,0).getDate();
+ const checked=[...document.querySelectorAll('.cpChk:checked')].map(c=>Number(c.value));
+ if(!checked.length){alert('اختر مصروفاً واحداً على الأقل');return}
+ const cur=edit();
+ checked.forEach(i=>{
+  const x=prev.exp[i];if(!x)return;
+  cur.exp.push({type:x.type,amount:x.amount,day:Math.min(x.day,maxDay),note:x.note||''});
+ });
+ persist();window.closeAnyModal();render(true);showToast('✓ تم نسخ '+checked.length+' مصاريف');
+});
+
+/* === Render Components === */
+const stat=(l,v,cls)=>`<div>${l}<b class="${v<0?'neg':(cls||'')}">${fmt(v)}</b></div>`;
 const byName=t=>Object.entries(t.names).map(([n,v])=>`<div class="line"><span>${esc(n)}</span><b>${fmt(v)}</b></div>`).join('');
-function statsCard(t){return `<div class="card" id="stats"><div class="stats">${stat('مجموع الشغل',t.total)}${stat('نسبتك',t.share)}${stat('الصافي',t.net)}${stat('مجموع المصاريف',t.spent)}${stat('أيام العمل',t.work)}</div>${byName(t)}</div>`}
+function goalBarHtml(total){
+ const g=getGoal();if(!g)return '';
+ const pct=Math.min(100,Math.round(total/g*100));
+ return `<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:6px">
+  <div class="row" style="font-size:12px;color:var(--muted)"><span>🎯 هدف الشهر: <b>${fmt(g)}</b></span><span style="text-align:left;direction:ltr"><b>${pct}%</b></span></div>
+  <div class="progress"><i style="width:${pct}%"></i></div>
+ </div>`;
+}
+function shiftBarHtml(t){
+ const tot=t.am+t.pm;if(!tot)return '';
+ const amPct=Math.round(t.am/tot*100),pmPct=100-amPct;
+ const win=t.am>t.pm?'الصباحي أعلى':(t.pm>t.am?'المسائي أعلى':'متساويان');
+ return `<div style="margin-top:8px;border-top:1px solid var(--border);padding-top:6px">
+  <div class="row" style="font-size:12px"><span style="color:var(--pos)">☀️ صباحي: <b>${fmt(t.am)}</b> (${amPct}%)</span><span style="text-align:left;color:var(--gold)">🌙 مسائي: <b>${fmt(t.pm)}</b> (${pmPct}%)</span></div>
+  <div class="split"><div class="am" style="width:${amPct}%"></div><div class="pm" style="width:${pmPct}%"></div></div>
+  <div class="muted" style="text-align:center;margin-top:3px">${win}</div>
+ </div>`;
+}
+function statsCard(t,showRoll){
+ let rollHtml='';
+ if(showRoll){
+  const prevNet=rolloverBefore(year,month),cum=prevNet+t.net;
+  if(prevNet!==0){
+   rollHtml=`<div class="line"><span>الرصيد المدوّر من السابق</span><b dir="ltr" class="${prevNet<0?'neg':'pos'}">${fmt(prevNet)}</b></div>
+   <div class="line"><span><b>الرصيد التراكمي الكلي</b></span><b dir="ltr" class="${cum<0?'neg':'pos'}">${fmt(cum)}</b></div>`;
+  }
+ }
+ return `<div class="card" id="stats"><div class="stats">${stat('مجموع الشغل',t.total)}${stat('نسبتك (50%)',t.share)}${stat('الصافي',t.net)}${stat('المصاريف',t.spent)}${stat('أيام العمل',t.work)}${stat('المعدل اليومي',t.work?t.total/t.work:0)}</div>${shiftBarHtml(t)}${tab!=='sum'?goalBarHtml(t.total):''}${rollHtml}${byName(t)}</div>`;
+}
+function chartSvg(rows){
+ const maxVal=Math.max(1,...rows.map(r=>Math.max(r.t.share,r.t.spent,Math.abs(r.t.net))));
+ const W=Math.max(360,rows.length*44),H=155,base=122,top=14;
+ const scale=v=>Math.round((Math.max(0,v)/maxVal)*(base-top));
+ let bars='';
+ rows.forEach((r,i)=>{
+  const x=10+i*44;
+  const h1=scale(r.t.share),h2=scale(r.t.spent),h3=scale(r.t.net);
+  bars+=`<rect x="${x}" y="${base-h1}" width="10" height="${h1}" rx="2" fill="#16a34a"/>`;
+  bars+=`<rect x="${x+12}" y="${base-h2}" width="10" height="${h2}" rx="2" fill="#dc2626"/>`;
+  bars+=`<rect x="${x+24}" y="${base-h3}" width="10" height="${h3}" rx="2" fill="#ca8a04"/>`;
+  bars+=`<text x="${x+17}" y="${H-14}" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.75">${SHORT_M[i]}</text>`;
+ });
+ return `<div class="chart-wrap"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;height:155px;display:block">
+  <line x1="6" y1="${base}" x2="${W-6}" y2="${base}" stroke="currentColor" opacity="0.2" stroke-width="1"/>
+  ${bars}
+ </svg></div>
+ <div class="legend"><span><i style="background:#16a34a"></i>نسبتك (50%)</span><span><i style="background:#dc2626"></i>المصاريف</span><span><i style="background:#ca8a04"></i>الصافي</span></div>`;
+}
 function closeButton(c){return `<div class="card"><button class="${c?'':'primary'}" id="close">${c?'🔒 الشهر مقفل — إعادة فتح':'إقفال حساب الشهر'}</button>
-<button id="pdf" style="margin-top:8px">تصدير PDF للشهر</button><button id="backup" style="margin-top:8px">حفظ نسخة احتياطية (ملف)</button>${c?'':'<button id="reset" class="wide">تصفير الشهر</button>'}${backupButtons()}${lastBackup()}</div>`}
-function backupButtons(){return `<button id="xlsx" style="margin-top:8px">نسخة Excel</button><button id="drive" style="margin-top:8px">☁️ إعدادات النسخ التلقائي (Google Drive)</button>`+lastDriveHtml()}
+<div class="row" style="margin-top:8px"><button id="pdf">تصدير PDF</button><button id="shareRep">📤 مشاركة</button></div>
+<div class="row" style="margin-top:8px"><button id="backup">حفظ نسخة (ملف)</button><button id="xlsx">نسخة Excel</button></div>
+<button id="drive" style="margin-top:8px">☁️ إعدادات النسخ التلقائي (Google Drive)</button>
+${c?'':'<button id="reset" class="wide">تصفير الشهر</button>'}${lastDriveHtml()}${lastBackup()}</div>`}
 function lastDriveHtml(){
  if(!isDriveLinked())return '<label style="margin-top:8px" id="dstat">النسخ التلقائي إلى Drive: غير مربوط</label>';
- if(dStatus.pending&&dStatus.lastError)return `<label style="margin-top:8px;color:#b91c1c" id="dstat">⚠️ بانتظار إعادة الرفع — ${esc(dStatus.lastError)}</label>`;
- if(dStatus.pending)return '<label style="margin-top:8px;color:#92400e" id="dstat">⏳ توجد تعديلات بانتظار الرفع إلى Drive</label>';
+ if(dStatus.pending&&dStatus.lastError)return `<label style="margin-top:8px;color:var(--neg)" id="dstat">⚠️ بانتظار إعادة الرفع — ${esc(dStatus.lastError)}</label>`;
+ if(dStatus.pending)return '<label style="margin-top:8px;color:var(--bar-warn-fg)" id="dstat">⏳ توجد تعديلات بانتظار الرفع إلى Drive</label>';
  return `<label style="margin-top:8px" id="dstat">آخر نسخ إلى Drive: ${dStatus.lastOk||'لم يتم بعد'}</label>`;
 }
-function lastBackup(){let t='';try{t=localStorage.getItem(KEY+'-backup')||''}catch(e){}return `<label style="margin-top:8px">آخر نسخة احتياطية (ملف): ${t||'لا توجد بعد'}</label>`}
-let hideNotice=false;
-try{hideNotice=sessionStorage.getItem('hideDriveTip')==='1'}catch(e){}
-function render(){
- $('y').value=year;$('m').value=month;$('m').style.display=tab==='sum'?'none':'';
+function lastBackup(){let t='';try{t=localStorage.getItem(KEY+'-backup')||''}catch(e){}return `<label style="margin-top:6px">آخر نسخة احتياطية (ملف): ${t||'لا توجد بعد'}</label>`}
+function getStaleBanner(){
+ if(!hasData()||hideStaleTip)return '';
+ const sevenDays=7*24*3600*1000;
+ let fileDate='';try{fileDate=localStorage.getItem(KEY+'-backup')||''}catch(e){}
+ const fileMs=fileDate?new Date(fileDate+'T00:00:00').getTime():0;
+ const latest=Math.max(dStatus.lastOkMs||0,fileMs||0);
+ if(!isDriveLinked()&&!hideDriveTip){
+  return `<div class="card notice"><span>☁️ النسخ التلقائي لـ Google Drive غير مفعّل بعد.</span><button id="tipOpen" class="primary">تفعيل</button></div>`;
+ }
+ if(latest>0&&(Date.now()-latest)>sevenDays){
+  return `<div class="card notice"><span>⏰ مرّ أكثر من أسبوع على آخر نسخة احتياطية.</span><button id="tipOpen" class="primary">نسخ الآن</button></div>`;
+ }
+ return '';
+}
+function searchSummaryHtml(q){
+ const term=q.trim().toLowerCase();if(!term)return '';
+ const hits=[];
+ const years=[...new Set(Object.keys(db.months).map(k=>+k.split('-')[0]))].sort((a,b)=>b-a);
+ for(const y of years)for(let m=11;m>=0;m--){
+  const d=db.months[key(y,m)];if(!d)continue;
+  d.exp.forEach(e=>{
+   const txt=(label(e)+' '+e.type+' '+(e.note||'')).toLowerCase();
+   if(txt.includes(term))hits.push({kind:'exp',date:iso(y,m,e.day),title:label(e),sub:e.note||'',val:e.amount});
+  });
+  for(const dn in d.days){
+   const x=d.days[dn];
+   if((x.n||'').toLowerCase().includes(term))hits.push({kind:'day',date:iso(y,m,dn),title:'ملاحظة يوم',sub:x.n,val:(x.a||0)+(x.p||0)});
+  }
+ }
+ if(!hits.length)return '<div class="muted" style="margin-top:6px">لا توجد نتائج مطابقة.</div>';
+ const sumExp=hits.filter(h=>h.kind==='exp').reduce((s,h)=>s+h.val,0);
+ return `<div class="muted" style="margin-top:6px">النتائج: <b>${hits.length}</b>${sumExp?' — مجموع المصاريف: <b>'+fmt(sumExp)+'</b>':''}</div>`+
+  hits.slice(0,40).map(h=>`<div class="line"><span><b>${esc(h.title)}</b> <span class="muted">${h.date}${h.sub?' — '+esc(h.sub):''}</span></span><b>${fmt(h.val)}</b></div>`).join('');
+}
+
+function render(keepScroll){
+ const prevY=keepScroll?window.scrollY:null;
+ ensureYearOption(year);
+ $('y').value=year;$('m').value=month;
+ $('m').style.display=tab==='sum'?'none':'';
+ $('prevM').style.display=tab==='sum'?'none':'';
+ $('nextM').style.display=tab==='sum'?'none':'';
  document.querySelectorAll('.tabs button').forEach(b=>b.className=b.dataset.t===tab?'on':'');
  const d=data(year,month),t=totals(d),off=d.closed?'disabled':'';
- let h='';
- if(!isDriveLinked()&&hasData()&&!hideNotice){
-  h+=`<div class="card notice"><span>☁️ النسخ التلقائي لـ Google Drive غير مفعّل بعد.</span><button id="tipOpen" class="primary">تفعيل</button></div>`;
- }
+ let h=getStaleBanner();
+
  if(tab==='days'){
-  h+=statsCard(t);
+  h+=statsCard(t,true);
   const n=new Date(year,month+1,0).getDate();
   for(let i=1;i<=n;i++){
    const x=d.days[i]||{},isToday=iso(year,month,i)===today();
@@ -425,23 +975,100 @@ function render(){
   }
   h+=closeButton(d.closed);
  }else if(tab==='exp'){
-  h+=statsCard(t)+`<div class="card"><div class="row"><select id="et" ${off}>${TYPES.map(x=>`<option>${x}</option>`).join('')}</select><input id="ea" ${off} inputmode="numeric" placeholder="المبلغ"></div>
-  <input id="ed" ${off} type="date" aria-label="تاريخ المصروف" value="${today().startsWith(year+'-'+pad(month+1))?today():''}" style="margin-top:6px"><label>تاريخ المصروف</label><input id="en" ${off} placeholder="ملاحظة، أو اسم المصروف إذا اخترت (أخرى)" style="margin-top:6px">
-  <button id="add" class="primary" ${off} style="margin-top:8px">إضافة مصروف</button></div>`;
-  h+=d.exp.map((e,i)=>({e,i})).sort((a,b)=>a.e.day-b.e.day).map(({e,i})=>`<div class="card row"><div><b>${esc(label(e))}</b> — ${fmt(e.amount)}<label>${e.day}/${month+1}/${year} ${e.type==='أخرى'?'':esc(e.note)}</label></div>${d.closed?'':`<button class="danger" data-del="${i}">حذف</button>`}</div>`).join('');
+  const defDate=today().startsWith(year+'-'+pad(month+1))?today():iso(year,month,1);
+  const visTypes=getVisibleTypes();
+  h+=statsCard(t,true)+`<div class="card">
+   <div class="row"><select id="et" ${off}>${visTypes.map(x=>`<option>${esc(x)}</option>`).join('')}</select><input id="ea" ${off} inputmode="numeric" placeholder="المبلغ"></div>
+   <div class="chips">${[5000,10000,25000,50000].map(v=>`<button type="button" class="chip" data-eadd="${v}" ${off}>+${fmt(v)}</button>`).join('')}</div>
+   <input id="ed" ${off} type="date" aria-label="تاريخ المصروف" value="${defDate}" style="margin-top:7px"><label>تاريخ المصروف</label>
+   <input id="en" ${off} placeholder="ملاحظة، أو اسم المصروف إذا اخترت (أخرى)" style="margin-top:6px">
+   <div class="row" style="margin-top:8px">
+    <button id="add" class="primary" ${off}>إضافة مصروف</button>
+    <button id="copyPrev" style="flex:0 0 auto;width:auto;font-size:13px" ${off}>📋 من السابق</button>
+   </div>
+  </div>`;
+  const allTypesInMonth=[...new Set([...visTypes,...d.exp.map(e=>e.type)])];
+  h+=`<div class="card"><div class="row">
+   <input id="expSearch" placeholder="🔍 بحث بالمصاريف..." value="${esc(expQuery)}" style="font-size:13.5px;padding:7px">
+   <select id="expFilter" style="flex:0 0 38%;font-size:13.5px;padding:7px"><option value="">الكل</option>${allTypesInMonth.map(x=>`<option ${expTypeFilter===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  </div></div>`;
+  const q=expQuery.trim().toLowerCase();
+  const list=d.exp.map((e,i)=>({e,i})).filter(({e})=>{
+   if(expTypeFilter&&e.type!==expTypeFilter)return false;
+   if(q&&!(label(e)+' '+e.type+' '+(e.note||'')).toLowerCase().includes(q))return false;
+   return true;
+  }).sort((a,b)=>a.e.day-b.e.day);
+  h+=list.length?list.map(({e,i})=>`<div class="card row"><div><b>${esc(label(e))}</b> — ${fmt(e.amount)}<label>${e.day}/${month+1}/${year} ${e.type==='أخرى'?'':esc(e.note)}</label></div>${d.closed?'':`<button class="ghost" data-edit="${i}">✏️</button><button class="danger" data-del="${i}">حذف</button>`}</div>`).join(''):'<div class="card muted" style="text-align:center">لا توجد مصاريف مطابقة</div>';
   h+=closeButton(d.closed);
  }else{
   const rows=MONTHS.map((name,m)=>({name,d:data(year,m),t:totals(data(year,m))}));
-  const y={};for(const k of ['total','share','spent','net','work'])y[k]=rows.reduce((s,r)=>s+r.t[k],0);
-  y.names={};
-  rows.forEach(r=>{for(const n in r.t.names)y.names[n]=(y.names[n]||0)+r.t.names[n]});
-  h+=statsCard(y)+`<div class="card">${yearTable(rows)}</div>
-  <div class="card"><button id="pdf">تصدير PDF للسنة</button><button class="primary" id="backup" style="margin-top:8px">حفظ نسخة احتياطية (ملف)</button><button id="rest" style="margin-top:8px">استرجاع نسخة</button>${backupButtons()}${lastBackup()}</div>`;
+  const y={am:0,pm:0,total:0,share:0,spent:0,net:0,work:0,names:{}};
+  let bestMonth=null,bestDayGlobal={val:0,label:''};
+  rows.forEach((r,idx)=>{
+   for(const k of ['am','pm','total','share','spent','net','work'])y[k]+=r.t[k];
+   for(const n in r.t.names)y.names[n]=(y.names[n]||0)+r.t.names[n];
+   if(r.t.total>0&&(!bestMonth||r.t.total>bestMonth.val))bestMonth={name:r.name,val:r.t.total};
+   if(r.t.bestDay>bestDayGlobal.val)bestDayGlobal={val:r.t.bestDay,label:r.t.bestDayNum+'/'+(idx+1)};
+  });
+  h+=statsCard(y,false)+
+   `<div class="card">
+    <div class="sec-title">📊 مخطط السنة ${year}</div>
+    ${chartSvg(rows)}
+    <div class="kpis">
+     <div class="kpi">أعلى شهر شغل<b>${bestMonth?esc(bestMonth.name)+' ('+fmt(bestMonth.val)+')':'—'}</b></div>
+     <div class="kpi">أعلى يوم شغل<b>${bestDayGlobal.val?bestDayGlobal.label+' ('+fmt(bestDayGlobal.val)+')':'—'}</b></div>
+    </div>
+   </div>
+   <div class="card">${yearTable(rows)}</div>
+   <div class="card">
+    <div class="sec-title">🔍 بحث شامل بالمصاريف والملاحظات</div>
+    <input id="sumSearch" placeholder="مثلاً: سلفة، مولدة، اسم زبون..." value="${esc(sumQuery)}" style="font-size:14px">
+    <div id="sumResults">${searchSummaryHtml(sumQuery)}</div>
+   </div>
+   <div class="card">
+    <div class="row"><button id="pdf">تصدير PDF للسنة</button><button id="shareRep">📤 مشاركة</button></div>
+    <div class="row" style="margin-top:8px"><button class="primary" id="backup">حفظ نسخة (ملف)</button><button id="rest">استرجاع نسخة</button></div>
+    <button id="xlsx" style="margin-top:8px">نسخة Excel</button>
+    <button id="drive" style="margin-top:8px">☁️ إعدادات النسخ التلقائي (Google Drive)</button>
+    ${lastDriveHtml()}${lastBackup()}
+   </div>`;
  }
  $('main').innerHTML=h;
  updateDriveHeader();
+ if(prevY!==null)window.scrollTo(0,prevY);
 }
+
 function yearTable(rows){return `<table><tr><th>الشهر</th><th>المجموع</th><th>نسبتك</th><th>المصاريف</th><th>الصافي</th></tr>${rows.map(r=>`<tr><td>${r.d.closed?'🔒 ':''}${r.name}</td><td>${fmt(r.t.total)}</td><td>${fmt(r.t.share)}</td><td>${fmt(r.t.spent)}</td><td class="${r.t.net<0?'neg':''}" dir="ltr">${fmt(r.t.net)}</td></tr>`).join('')}</table>`}
+
+function shareReport(){
+ let title,txt;
+ if(tab==='sum'){
+  title='ملخص سجل الشغل '+year;
+  const rows=MONTHS.map((name,m)=>({name,t:totals(data(year,m))}));
+  const tot=rows.reduce((s,r)=>s+r.t.total,0),sh=tot/2,sp=rows.reduce((s,r)=>s+r.t.spent,0),net=sh-sp;
+  txt=`📊 ${title}\n`+
+   `مجموع الشغل: ${fmt(tot)}\n`+
+   `نسبتك (50%): ${fmt(sh)}\n`+
+   `المصاريف: ${fmt(sp)}\n`+
+   `الصافي: ${fmt(net)}\n\n`+
+   rows.filter(r=>r.t.total||r.t.spent).map(r=>`• ${r.name}: شغل ${fmt(r.t.total)} | مصاريف ${fmt(r.t.spent)} | صافي ${fmt(r.t.net)}`).join('\n');
+ }else{
+  const d=data(year,month),t=totals(d);
+  title='سجل الشغل - '+MONTHS[month]+' '+year;
+  const prevNet=rolloverBefore(year,month);
+  txt=`📊 ${title}\n`+
+   `مجموع الشغل: ${fmt(t.total)} (صباحي ${fmt(t.am)} | مسائي ${fmt(t.pm)})\n`+
+   `نسبتك (50%): ${fmt(t.share)}\n`+
+   `المصاريف: ${fmt(t.spent)}\n`+
+   `الصافي: ${fmt(t.net)}\n`+
+   `أيام العمل: ${t.work}`+
+   (prevNet?`\nالرصيد التراكمي الكلي: ${fmt(prevNet+t.net)}`:'')+
+   (Object.keys(t.names).length?`\n\nالمصاريف:\n`+Object.entries(t.names).map(([n,v])=>`• ${n}: ${fmt(v)}`).join('\n'):'');
+ }
+ if(window.Android&&Android.shareText)Android.shareText(title,txt);
+ else alert(txt);
+}
+
 function exportPdf(){
  let title,h;
  if(tab==='sum'){
@@ -451,12 +1078,14 @@ function exportPdf(){
  }else{
   const d=data(year,month);title='سجل الشغل - '+MONTHS[month]+' '+year;
   const days=Object.keys(d.days).map(Number).sort((a,b)=>a-b).filter(i=>{const x=d.days[i];return x.a||x.p||x.n});
-  h=statsCard(totals(d))+`<h3>الأيام</h3><table><tr><th>التاريخ</th><th>صباحي</th><th>مسائي</th><th>المجموع</th><th>ملاحظة</th></tr>${days.map(i=>{const x=d.days[i];return `<tr><td>${DAYS[new Date(year,month,i).getDay()]} ${i}/${month+1}</td><td>${fmt(x.a||0)}</td><td>${fmt(x.p||0)}</td><td>${fmt((x.a||0)+(x.p||0))}</td><td>${esc(x.n)}</td></tr>`}).join('')}</table>
+  h=statsCard(totals(d),true)+`<h3>الأيام</h3><table><tr><th>التاريخ</th><th>صباحي</th><th>مسائي</th><th>المجموع</th><th>ملاحظة</th></tr>${days.map(i=>{const x=d.days[i];return `<tr><td>${DAYS[new Date(year,month,i).getDay()]} ${i}/${month+1}</td><td>${fmt(x.a||0)}</td><td>${fmt(x.p||0)}</td><td>${fmt((x.a||0)+(x.p||0))}</td><td>${esc(x.n)}</td></tr>`}).join('')}</table>
   <h3>المصاريف</h3><table><tr><th>التاريخ</th><th>المصروف</th><th>المبلغ</th><th>ملاحظة</th></tr>${[...d.exp].sort((a,b)=>a.day-b.day).map(e=>`<tr><td>${e.day}/${month+1}/${year}</td><td>${esc(label(e))}</td><td>${fmt(e.amount)}</td><td>${e.type==='أخرى'?'':esc(e.note)}</td></tr>`).join('')}</table>`;
  }
  $('report').innerHTML=`<h2>${title}</h2><label>تاريخ التصدير: ${today()}</label>`+h;
  Android.print(title);
 }
+
+/* === Excel Export (pure JS zip) === */
 const enc=new TextEncoder();
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
 function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
@@ -500,50 +1129,85 @@ function workbook(){
   ...sheets.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(x[1])])
  ]);
 }
-function exportExcel(){
- const b=workbook();let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
- Android.saveExcel('sijil-'+today()+'.xlsx',btoa(bin));
-}
-function excelSaved(){alert('✓ تم حفظ ملف Excel')}
-function backedUp(){try{localStorage.setItem(KEY+'-backup',today())}catch(e){}render()}
+function exportExcel(){Android.saveExcel('sijil-'+today()+'.xlsx',makeExcelBase64())}
+function excelSaved(){showToast('✓ تم حفظ ملف Excel')}
+function backedUp(){try{localStorage.setItem(KEY+'-backup',today())}catch(e){}render(true);showToast('✓ تم حفظ النسخة الاحتياطية')}
 function saveNow(){
  persist();let ok=false;
  try{ok=localStorage.getItem(KEY)===JSON.stringify(db)}catch(e){}
  if(ok&&hasData()&&isDriveLinked()&&dStatus.autoEnabled){
-  driveNow();
-  alert('✓ تم الحفظ على الموبايل وبدء النسخ التلقائي إلى Google Drive.');
+  driveNow();showToast('✓ تم الحفظ وبدء النسخ التلقائي إلى Google Drive');
  }else{
-  alert(ok?'✓ تم الحفظ على الموبايل.\nيمكنك تفعيل النسخ التلقائي إلى Google Drive من الزر العلوي.':'تعذر الحفظ! خذ نسخة احتياطية الآن');
+  showToast(ok?'✓ تم الحفظ على الموبايل':'تعذر الحفظ! خذ نسخة احتياطية الآن');
  }
 }
 function restore(text){
  let o;
  try{o=JSON.parse(text);if(!o.months)throw 0;for(const k in o.months){const m=o.months[k];if(!m.days||!Array.isArray(m.exp))throw 0}}catch(e){alert('هذا الملف ليس نسخة احتياطية صحيحة');return}
  if(!confirm('سيتم استبدال كل البيانات الحالية بالنسخة. متابعة؟'))return;
- db=o;persist();render();
+ db=o;persist();render(false);showToast('✓ تم استرجاع البيانات بنجاح');
 }
+
+/* === Event Wiring === */
 for(let y=2026;y<=Math.max(2035,now.getFullYear());y++)$('y').add(new Option(y,y));
 MONTHS.forEach((n,i)=>$('m').add(new Option(n,i)));
-$('y').onchange=e=>{year=+e.target.value;render()};
-$('m').onchange=e=>{month=+e.target.value;render();scrollTo(0,0)};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();scrollTo(0,0)});
+$('y').onchange=e=>{year=+e.target.value;render(false)};
+$('m').onchange=e=>{month=+e.target.value;render(false);scrollTo(0,0)};
+$('prevM').onclick=()=>{if(month===0){if(year>2026){year--;month=11}}else month--;render(false);scrollTo(0,0)};
+$('nextM').onclick=()=>{if(month===11){year++;month=0;ensureYearOption(year)}else month++;render(false);scrollTo(0,0)};
+$('goTodayBtn').onclick=goToday;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render(false);scrollTo(0,0)});
+
+$('main').addEventListener('focusin',e=>{
+ const f=e.target.dataset&&e.target.dataset.f;
+ if(f==='a'||f==='p'){activeNumInput=e.target;$('quickBar').classList.add('show')}
+});
+$('main').addEventListener('focusout',e=>{
+ const f=e.target.dataset&&e.target.dataset.f;
+ if(f==='a'||f==='p'){setTimeout(()=>{if(document.activeElement!==activeNumInput)$('quickBar').classList.remove('show')},160)}
+});
+$('quickBar').addEventListener('mousedown',e=>e.preventDefault());
+$('quickBar').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='qDone'){if(activeNumInput)activeNumInput.blur();$('quickBar').classList.remove('show');return}
+ if(b.dataset.q&&activeNumInput){
+  const v=num(activeNumInput.value)+Number(b.dataset.q);
+  activeNumInput.value=fmt(v);
+  activeNumInput.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+});
+
 $('main').addEventListener('input',e=>{
+ if(e.target.id==='expSearch'){
+  expQuery=e.target.value;const pos=e.target.selectionStart;render(true);
+  const el=$('expSearch');if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}}
+  return;
+ }
+ if(e.target.id==='sumSearch'){
+  sumQuery=e.target.value;const box=$('sumResults');if(box)box.innerHTML=searchSummaryHtml(sumQuery);return;
+ }
  const f=e.target.dataset.f;if(!f||data(year,month).closed)return;
  const card=e.target.closest('.day'),i=card.dataset.d,d=edit(),x=d.days[i]||(d.days[i]={});
  x[f]=f==='n'?e.target.value:num(e.target.value);
  persist();
  card.querySelector('.tot').textContent=fmt((x.a||0)+(x.p||0));
- $('stats').outerHTML=statsCard(totals(d));
+ $('stats').outerHTML=statsCard(totals(d),true);
 });
-$('main').addEventListener('change',e=>{const f=e.target.dataset.f;if(f==='a'||f==='p'){const v=num(e.target.value);e.target.value=v?fmt(v):''}});
+$('main').addEventListener('change',e=>{
+ if(e.target.id==='expFilter'){expTypeFilter=e.target.value;render(true);return}
+ const f=e.target.dataset.f;if(f==='a'||f==='p'){const v=num(e.target.value);e.target.value=v?fmt(v):''}
+});
 $('main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.id==='close'){const d=edit();if(confirm(d.closed?'إعادة فتح الشهر للتعديل؟':'إقفال '+MONTHS[month]+'؟ لن يمكن التعديل إلا بإعادة فتحه.')){d.closed=!d.closed;persist();render()}}
+ if(b.dataset.eadd){const ea=$('ea');if(ea){ea.value=fmt(num(ea.value)+Number(b.dataset.eadd))}return}
+ if(b.id==='close'){const d=edit();if(confirm(d.closed?'إعادة فتح الشهر للتعديل؟':'إقفال '+MONTHS[month]+'؟ لن يمكن التعديل إلا بإعادة فتحه.')){d.closed=!d.closed;persist();render(true)}}
  else if(b.id==='pdf')exportPdf();
+ else if(b.id==='shareRep')shareReport();
  else if(b.id==='xlsx')exportExcel();
  else if(b.id==='drive'||b.id==='tipOpen')openDriveModal();
+ else if(b.id==='copyPrev')openCopyModal();
  else if(b.id==='reset'){
-  if(confirm('تصفير '+MONTHS[month]+' '+year+'؟ ستُمسح كل أيامه ومصاريفه.')&&confirm('تأكيد أخير: لا يمكن التراجع إلا من نسخة احتياطية.')){delete db.months[key(year,month)];persist();render()}
+  if(confirm('تصفير '+MONTHS[month]+' '+year+'؟ ستُمسح كل أيامه ومصاريفه.')&&confirm('تأكيد أخير: لا يمكن التراجع إلا من نسخة احتياطية.')){delete db.months[key(year,month)];persist();render(false)}
  }else if(b.id==='add'){
   const a=num($('ea').value),when=$('ed').value;
   if(!a){alert('اكتب المبلغ');return}
@@ -551,20 +1215,32 @@ $('main').addEventListener('click',e=>{
   const [wy,wm,day]=when.split('-').map(Number);
   if(wy<2026){alert('التاريخ غير صحيح');return}
   if(data(wy,wm-1).closed){alert('شهر '+MONTHS[wm-1]+' '+wy+' مقفل');return}
-  if(![...$('y').options].some(o=>+o.value===wy))$('y').add(new Option(wy,wy));
+  ensureYearOption(wy);
   const type=$('et').value,note=$('en').value.trim();year=wy;month=wm-1;
-  edit().exp.push({type,amount:a,day,note});persist();render();
- }else if(b.dataset.del!==undefined){if(confirm('حذف هذا المصروف؟')){edit().exp.splice(+b.dataset.del,1);persist();render()}}
- else if(b.id==='backup')Android.save('sijil-backup-'+today()+'.json',JSON.stringify(db));
+  edit().exp.push({type,amount:a,day,note});persist();render(true);showToast('✓ تم إضافة المصروف');
+ }else if(b.dataset.edit!==undefined){openEditExpense(+b.dataset.edit)}
+ else if(b.dataset.del!==undefined){
+  const idx=+b.dataset.del,mk=key(year,month),cur=edit(),removed=cur.exp[idx];
+  if(!removed)return;
+  cur.exp.splice(idx,1);persist();render(true);
+  showToast('تم حذف «'+label(removed)+'»',()=>{
+   const target=db.months[mk]||(db.months[mk]={days:{},exp:[],closed:false});
+   target.exp.splice(Math.min(idx,target.exp.length),0,removed);
+   persist();render(true);
+  });
+ }else if(b.id==='backup')Android.save('sijil-backup-'+today()+'.json',JSON.stringify(db));
  else if(b.id==='rest')Android.open();
 });
 $('save').onclick=saveNow;
+
 let openedOn='';
 function goToday(){
  refreshDriveStatus();
- const t=new Date();openedOn=today();year=Math.max(2026,t.getFullYear());month=t.getMonth();tab='days';render();
+ const t=new Date();openedOn=today();year=Math.max(2026,t.getFullYear());month=t.getMonth();tab='days';render(false);
  setTimeout(()=>{const el=$('d'+t.getDate());if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.pageYOffset-document.querySelector('header').offsetHeight-8)},60);
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')window.flushDrive();else window.onAppResume()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')window.flushDrive();else window.onAppResume(false)});
+applyTheme();
 goToday();
+showLockScreen();
 </script></body></html>

@@ -8,7 +8,7 @@ function getFolder() {
   return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
 }
 
-function upsertFile(folder, name, content) {
+function upsertText(folder, name, content) {
   const it = folder.getFilesByName(name);
   if (it.hasNext()) {
     const f = it.next();
@@ -16,6 +16,16 @@ function upsertFile(folder, name, content) {
     return f;
   }
   return folder.createFile(name, content, MimeType.PLAIN_TEXT);
+}
+
+function upsertBinary(folder, name, base64, mimeType) {
+  const blob = Utilities.newBlob(Utilities.base64Decode(base64), mimeType, name);
+  const it = folder.getFilesByName(name);
+  if (it.hasNext()) {
+    const f = it.next();
+    f.setTrashed(true);
+  }
+  return folder.createFile(blob);
 }
 
 function json(obj) {
@@ -50,9 +60,17 @@ function doPost(e) {
     if (body.action !== 'save') return json({ ok: false, error: 'unknown_action' });
     const folder = getFolder();
     const name = body.filename || 'sijil-drive-backup.json';
-    upsertFile(folder, name, body.data);
+    upsertText(folder, name, body.data);
     if (body.daily && body.date) {
-      upsertFile(folder, 'sijil-' + body.date + '.json', body.data);
+      upsertText(folder, 'sijil-' + body.date + '.json', body.data);
+    }
+    if (body.excelBase64) {
+      upsertBinary(
+        folder,
+        body.excelName || 'sijil-latest.xlsx',
+        body.excelBase64,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
     }
     return json({ ok: true, updatedAt: new Date().toISOString() });
   } catch (err) {

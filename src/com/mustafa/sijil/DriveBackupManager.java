@@ -11,6 +11,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -24,6 +25,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -37,14 +39,22 @@ public final class DriveBackupManager {
     public static final String KEY_SCRIPT_TOKEN = "script_token";
     public static final String KEY_AUTO = "auto_enabled";
     public static final String KEY_DAILY = "daily_copy";
+    public static final String KEY_EXCEL_SYNC = "excel_sync";
     public static final String KEY_LAST_OK_MS = "last_ok_ms";
     public static final String KEY_LAST_OK_MODE = "last_ok_mode";
     public static final String KEY_LAST_ERR = "last_error";
     public static final String KEY_PENDING = "pending";
     public static final String KEY_LAST_HASH = "last_uploaded_hash";
+    public static final String KEY_LAST_SNAP_MS = "last_local_snap_ms";
 
     private static final String SNAPSHOT_FILE = "pending_backup.json";
+    private static final String EXCEL_FILE = "pending_excel.b64";
+    private static final String SNAP_DIR = "snapshots";
+    private static final int MAX_LOCAL_SNAPS = 5;
+    private static final long MIN_AUTO_SNAP_GAP_MS = 10L * 60L * 1000L;
+
     private static final String BACKUP_FILENAME = "sijil-drive-backup.json";
+    private static final String EXCEL_FILENAME = "sijil-latest.xlsx";
     private static final int JOB_ID = 4201;
     private static final int CONNECT_TIMEOUT_MS = 15000;
     private static final int READ_TIMEOUT_MS = 25000;
@@ -64,7 +74,6 @@ public final class DriveBackupManager {
 
     public static SharedPreferences prefs(Context ctx) {
         SharedPreferences p = ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        // Migrate old SAF URI from v1.2 Activity preferences if present
         if (!p.contains(KEY_DRIVE_URI)) {
             SharedPreferences old = ctx.getApplicationContext().getSharedPreferences(OLD_PREFS, Context.MODE_PRIVATE);
             String oldUri = old.getString("drive", null);
@@ -104,6 +113,10 @@ public final class DriveBackupManager {
 
     public static boolean isDailyEnabled(Context ctx) {
         return prefs(ctx).getBoolean(KEY_DAILY, true);
+    }
+
+    public static boolean isExcelSyncEnabled(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_EXCEL_SYNC, false);
     }
 
     public static boolean hasAnyTarget(Context ctx) {
@@ -154,29 +167,27 @@ public final class DriveBackupManager {
         }
     }
 
-    public static synchronized void saveSnapshot(Context ctx, String json) {
-        if (json == null || json.isEmpty()) return;
+    private static synchronized void writeFileAtomic(Context ctx, String name, String content) {
+        if (content == null) return;
         File dir = ctx.getApplicationContext().getFilesDir();
-        File tmp = new File(dir, SNAPSHOT_FILE + ".tmp");
-        File target = new File(dir, SNAPSHOT_FILE);
+        File tmp = new File(dir, name + ".tmp");
+        File target = new File(dir, name);
         try (FileOutputStream fos = new FileOutputStream(tmp)) {
-            fos.write(json.getBytes("UTF-8"));
+            fos.write(content.getBytes("UTF-8"));
             fos.getFD().sync();
         } catch (Exception e) {
             return;
         }
         if (!tmp.renameTo(target)) {
-            // Fallback copy if rename fails
             try (FileOutputStream fos = new FileOutputStream(target)) {
-                fos.write(json.getBytes("UTF-8"));
+                fos.write(content.getBytes("UTF-8"));
             } catch (Exception ignored) {}
             tmp.delete();
         }
     }
 
-    public static synchronized String readSnapshot(Context ctx) {
-        File target = new File(ctx.getApplicationContext().getFilesDir(), SNAPSHOT_FILE);
-        if (!target.exists()) return null;
+    private static synchronized String readFileUtf8(File target) {
+        if (target == null || !target.exists()) return null;
         try (FileInputStream fis = new FileInputStream(target)) {
             return readStreamUtf8(fis);
         } catch (Exception e) {
@@ -184,16 +195,101 @@ public final class DriveBackupManager {
         }
     }
 
-    public static void queueAndSyncAsync(Context ctx, String json, boolean force, SyncCallback cb) {
+    public static synchronized void saveSnapshot(Context ctx, String json) {
+        if (json == null || json.isEmpty()) return;
+        writeFileAtomic(ctx, SNAPSHOT_FILE, json);
+    }
+
+    public static synchronized void saveExcelPending(Context ctx, String excelB64) {
+        if (excelB64 == null || excelB64.isEmpty()) return;
+        writeFileAtomic(ctx, EXCEL_FILE, excelB64);
+    }
+
+    public static synchronized String readSnapshot(Context ctx) {
+        return readFileUtf8(new File(ctx.getApplicationContext().getFilesDir(), SNAPSHOT_FILE));
+    }
+
+    public static synchronized String readExcelPending(Context ctx) {
+        return readFileUtf8(new File(ctx.getApplicationContext().getFilesDir(), EXCEL_FILE));
+    }
+
+    public static synchronized void recordLocalSnapshot(Context ctx, String json, boolean force) {
+        if (!hasNonEmptyMonths(json)) return;
+        long now = System.currentTimeMillis();
+        long last = prefs(ctx).getLong(KEY_LAST_SNAP_MS, 0);
+        if (!force && (now - last) < MIN_AUTO_SNAP_GAP_MS) return;
+
+        File dir = new File(ctx.getApplicationContext().getFilesDir(), SNAP_DIR);
+        if (!dir.exists() && !dir.mkdirs()) return;
+
+        String name = "snap_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date(now)) + ".json";
+        File out = new File(dir, name);
+        try (FileOutputStream fos = new FileOutputStream(out)) {
+            fos.write(json.getBytes("UTF-8"));
+            prefs(ctx).edit().putLong(KEY_LAST_SNAP_MS, now).apply();
+        } catch (Exception ignored) {
+            return;
+        }
+
+        File[] files = dir.listFiles((d, n) -> n.startsWith("snap_") && n.endsWith(".json"));
+        if (files != null && files.length > MAX_LOCAL_SNAPS) {
+            Arrays.sort(files, (a, b) -> b.getName().compareTo(a.getName()));
+            for (int i = MAX_LOCAL_SNAPS; i < files.length; i++) {
+                files[i].delete();
+            }
+        }
+    }
+
+    public static String listLocalSnapshotsJson(Context ctx) {
+        JSONArray arr = new JSONArray();
+        File dir = new File(ctx.getApplicationContext().getFilesDir(), SNAP_DIR);
+        File[] files = dir.listFiles((d, n) -> n.startsWith("snap_") && n.endsWith(".json"));
+        if (files != null) {
+            Arrays.sort(files, (a, b) -> b.getName().compareTo(a.getName()));
+            SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+            for (File f : files) {
+                try {
+                    JSONObject o = new JSONObject();
+                    o.put("id", f.getName());
+                    o.put("label", fmt.format(new Date(f.lastModified())));
+                    o.put("sizeKb", Math.max(1, Math.round(f.length() / 1024f)));
+                    arr.put(o);
+                } catch (Exception ignored) {}
+            }
+        }
+        return arr.toString();
+    }
+
+    public static void readLocalSnapshotAsync(Context ctx, String id, DataCallback cb) {
+        final Context app = ctx.getApplicationContext();
+        EXEC.execute(() -> {
+            if (id == null || !id.matches("snap_[0-9]{8}_[0-9]{6}\\.json")) {
+                cb.onDone(false, "اسم النسخة غير صالح");
+                return;
+            }
+            File f = new File(new File(app.getFilesDir(), SNAP_DIR), id);
+            String data = readFileUtf8(f);
+            if (data == null || data.isEmpty()) {
+                cb.onDone(false, "تعذر قراءة النسخة المحلية");
+            } else {
+                cb.onDone(true, data);
+            }
+        });
+    }
+
+    public static void queueAndSyncAsync(Context ctx, String json, String excelB64, boolean force, SyncCallback cb) {
         final Context app = ctx.getApplicationContext();
         EXEC.execute(() -> {
             if (json != null && !json.isEmpty()) {
                 if (!hasNonEmptyMonths(json)) {
-                    // Never overwrite existing Drive backup with empty database
                     if (cb != null) cb.onDone(false, false, "لا توجد بيانات لحفظها بعد");
                     return;
                 }
                 saveSnapshot(app, json);
+                recordLocalSnapshot(app, json, force);
+            }
+            if (excelB64 != null && !excelB64.isEmpty()) {
+                saveExcelPending(app, excelB64);
             }
 
             if (!hasAnyTarget(app)) {
@@ -213,13 +309,14 @@ public final class DriveBackupManager {
                 return;
             }
 
-            int hash = data.hashCode();
+            String xls = (excelB64 != null && !excelB64.isEmpty()) ? excelB64 : (isExcelSyncEnabled(app) ? readExcelPending(app) : null);
+            int hash = (data + "|" + (isExcelSyncEnabled(app) && xls != null ? xls.hashCode() : 0)).hashCode();
             if (!force && !isPending(app) && hash == prefs(app).getInt(KEY_LAST_HASH, 0)) {
                 if (cb != null) cb.onDone(true, false, "");
                 return;
             }
 
-            doSyncBlocking(app, data, hash, cb);
+            doSyncBlocking(app, data, xls, hash, cb);
         });
     }
 
@@ -240,11 +337,13 @@ public final class DriveBackupManager {
                 if (cb != null) cb.onDone(true, false, "");
                 return;
             }
-            doSyncBlocking(app, data, data.hashCode(), cb);
+            String xls = isExcelSyncEnabled(app) ? readExcelPending(app) : null;
+            int hash = (data + "|" + (xls != null ? xls.hashCode() : 0)).hashCode();
+            doSyncBlocking(app, data, xls, hash, cb);
         });
     }
 
-    private static void doSyncBlocking(Context app, String data, int hash, SyncCallback cb) {
+    private static void doSyncBlocking(Context app, String data, String excelB64, int hash, SyncCallback cb) {
         String scriptUrl = getScriptUrl(app);
         boolean useCloud = isValidScriptUrl(scriptUrl);
         String safUri = getSafUri(app);
@@ -260,7 +359,7 @@ public final class DriveBackupManager {
                 needRetry = true;
                 errs.append("لا يوجد اتصال بالإنترنت — تم جدولة الرفع عند عودة النت");
             } else {
-                String err = uploadToScript(app, scriptUrl, getScriptToken(app), data);
+                String err = uploadToScript(app, scriptUrl, getScriptToken(app), data, excelB64);
                 if (err == null) {
                     cloudOk = true;
                 } else {
@@ -432,7 +531,7 @@ public final class DriveBackupManager {
         });
     }
 
-    private static String uploadToScript(Context app, String url, String token, String json) {
+    private static String uploadToScript(Context app, String url, String token, String json, String excelB64) {
         try {
             JSONObject payload = new JSONObject();
             payload.put("action", "save");
@@ -441,6 +540,10 @@ public final class DriveBackupManager {
             payload.put("daily", isDailyEnabled(app));
             payload.put("date", new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()));
             payload.put("data", json);
+            if (isExcelSyncEnabled(app) && excelB64 != null && !excelB64.isEmpty()) {
+                payload.put("excelBase64", excelB64);
+                payload.put("excelName", EXCEL_FILENAME);
+            }
 
             String resp = httpPostJsonAppsScript(url, payload.toString());
             JSONObject obj = new JSONObject(resp);
@@ -488,7 +591,6 @@ public final class DriveBackupManager {
             if (loc == null || !loc.startsWith("https://")) {
                 throw new IOException("تحويل غير صالح من Google Script");
             }
-            // Google Apps Script returns 302 to script.googleusercontent.com which expects GET
             return httpGetFollowingRedirects(loc);
         }
 
@@ -577,8 +679,10 @@ public final class DriveBackupManager {
             o.put("hasToken", !p.getString(KEY_SCRIPT_TOKEN, "").isEmpty());
             o.put("autoEnabled", p.getBoolean(KEY_AUTO, true));
             o.put("dailyCopy", p.getBoolean(KEY_DAILY, true));
+            o.put("excelSync", p.getBoolean(KEY_EXCEL_SYNC, false));
             o.put("pending", p.getBoolean(KEY_PENDING, false));
             o.put("lastOk", lastFmt);
+            o.put("lastOkMs", lastMs);
             o.put("lastMode", p.getString(KEY_LAST_OK_MODE, ""));
             o.put("lastError", p.getString(KEY_LAST_ERR, ""));
             o.put("online", isOnline(ctx));
