@@ -2,9 +2,11 @@
 
 تطبيق أندرويد بسيط لتسجيل الشغل اليومي (صباحي / مسائي)، حساب النسبة (50%)، المصاريف، الملخص الشهري والسنوي، وتصدير PDF وExcel — مع **نسخ احتياطي تلقائي إلى Google Drive**.
 
-## التحميل
+## التحميل المباشر (APK)
 
-حمّل ملف `sijil-v1.3-drive-auto.apk` من صفحة **[Releases (الإصدارات)](../../releases/latest)**.
+⬇️ **[تحميل سجل الشغل v1.3 (`sijil-v1.3-drive-auto.apk`)](https://github.com/mmustafa2223-lab/sijil-app/raw/main/releases/sijil-v1.3-drive-auto.apk)**
+
+أو من صفحة الملف مباشرة: [releases/sijil-v1.3-drive-auto.apk](releases/sijil-v1.3-drive-auto.apk)
 
 > **ملاحظة مهمة قبل التثبيت:** لأن هذه النسخة موقّعة بمفتاح جديد، خذ **نسخة احتياطية (ملف JSON)** من داخل التطبيق القديم أولاً، ثم احذف القديم وثبّت `v1.3` واسترجع الملف.
 
